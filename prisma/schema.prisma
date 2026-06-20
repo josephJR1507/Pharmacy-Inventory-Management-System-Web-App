@@ -1,0 +1,505 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ============================================================
+// BRANCHES
+// ============================================================
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  phone     String?
+  email     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users              User[]
+  batches            Batch[]
+  inventory          Inventory[]
+  transactions       Transaction[]
+  stockReceivings    StockReceiving[]
+  stockAdjustments   StockAdjustment[]
+  transfersOut       InventoryTransfer[] @relation("TransferFrom")
+  transfersIn        InventoryTransfer[] @relation("TransferTo")
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  syncQueue          SyncQueue[]
+
+  @@map("branches")
+}
+
+// ============================================================
+// USERS & AUTH
+// ============================================================
+
+enum Role {
+  OWNER
+  ADMIN
+  BRANCH_MANAGER
+  PHARMACIST
+  CASHIER
+  INVENTORY_STAFF
+}
+
+model User {
+  id           String   @id @default(uuid())
+  branchId     String
+  firstName    String
+  lastName     String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         Role     @default(CASHIER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  branch       Branch   @relation(fields: [branchId], references: [id])
+
+  transactions     Transaction[]
+  stockReceivings  StockReceiving[]
+  stockAdjustments StockAdjustment[]
+  batchesReceived  Batch[]              @relation("ReceivedBy")
+  transfersInitiated InventoryTransfer[] @relation("TransferInitiatedBy")
+  transfersReceived  InventoryTransfer[] @relation("TransferReceivedBy")
+  refunds          Refund[]
+  auditLogs        AuditLog[]
+
+  @@map("users")
+}
+
+// ============================================================
+// PRODUCTS & CATEGORIES
+// ============================================================
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id             String   @id @default(uuid())
+  name           String
+  genericName    String?
+  brand          String?
+  categoryId     String?
+  barcode        String?  @unique
+  sku            String?  @unique
+  description    String?
+  requiresRx     Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category       Category? @relation(fields: [categoryId], references: [id])
+
+  units              ProductUnit[]
+  productSuppliers   ProductSupplier[]
+  batches            Batch[]
+  inventory          Inventory[]
+  transactionItems   TransactionItem[]
+  stockReceivingItems StockReceivingItem[]
+  stockAdjustments   StockAdjustment[]
+  transferItems      InventoryTransfer[]
+  notifications      Notification[]
+
+  @@map("products")
+}
+
+model ProductUnit {
+  id               String   @id @default(uuid())
+  productId        String
+  unitName         String
+  conversionFactor Int
+  sellingPrice     Float
+  isBaseUnit       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  transactionItems TransactionItem[]
+  stockReceivingItems StockReceivingItem[]
+
+  @@unique([productId, unitName])
+  @@map("product_units")
+}
+
+// ============================================================
+// SUPPLIERS
+// ============================================================
+
+model Supplier {
+  id            String   @id @default(uuid())
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  notes         String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  productSuppliers ProductSupplier[]
+  batches          Batch[]
+  stockReceivings  StockReceiving[]
+
+  @@map("suppliers")
+}
+
+model ProductSupplier {
+  id         String   @id @default(uuid())
+  productId  String
+  supplierId String
+  costPrice  Float
+  isPreferred Boolean @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, supplierId])
+  @@map("product_suppliers")
+}
+
+// ============================================================
+// BATCHES & INVENTORY
+// ============================================================
+
+model Batch {
+  id                String    @id @default(uuid())
+  productId         String
+  branchId          String
+  batchNumber       String?
+  expirationDate    DateTime?
+  costPrice         Float
+  quantityReceived  Int
+  quantityRemaining Int
+  supplierId        String?
+  receivedById      String?
+  receivedAt        DateTime  @default(now())
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  product           Product   @relation(fields: [productId], references: [id])
+  branch            Branch    @relation(fields: [branchId], references: [id])
+  supplier          Supplier? @relation(fields: [supplierId], references: [id])
+  receivedBy        User?     @relation("ReceivedBy", fields: [receivedById], references: [id])
+
+  transactionItems  TransactionItem[]
+  stockAdjustments  StockAdjustment[]
+
+  @@map("batches")
+}
+
+model Inventory {
+  id           String   @id @default(uuid())
+  productId    String
+  branchId     String
+  quantity     Int      @default(0)
+  reorderLevel Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  product      Product  @relation(fields: [productId], references: [id])
+  branch       Branch   @relation(fields: [branchId], references: [id])
+
+  @@unique([productId, branchId])
+  @@map("inventory")
+}
+
+// ============================================================
+// STOCK MANAGEMENT
+// ============================================================
+
+enum AdjustmentType {
+  ADJUSTMENT
+  DAMAGE
+  LOSS
+  RETURN
+  EXPIRED
+  TRANSFER_IN
+  TRANSFER_OUT
+}
+
+model StockAdjustment {
+  id             String         @id @default(uuid())
+  productId      String
+  branchId       String
+  batchId        String?
+  adjustmentType AdjustmentType
+  quantity       Int
+  reason         String?
+  adjustedById   String
+  createdAt      DateTime       @default(now())
+
+  product        Product        @relation(fields: [productId], references: [id])
+  branch         Branch         @relation(fields: [branchId], references: [id])
+  batch          Batch?         @relation(fields: [batchId], references: [id])
+  adjustedBy     User           @relation(fields: [adjustedById], references: [id])
+
+  @@map("stock_adjustments")
+}
+
+model InventoryTransfer {
+  id           String   @id @default(uuid())
+  fromBranchId String
+  toBranchId   String
+  productId    String
+  quantity     Int
+  status       String   @default("PENDING") // PENDING, IN_TRANSIT, RECEIVED, CANCELLED
+  initiatedById String
+  receivedById  String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  fromBranch   Branch   @relation("TransferFrom", fields: [fromBranchId], references: [id])
+  toBranch     Branch   @relation("TransferTo", fields: [toBranchId], references: [id])
+  product      Product  @relation(fields: [productId], references: [id])
+  initiatedBy  User     @relation("TransferInitiatedBy", fields: [initiatedById], references: [id])
+  receivedBy   User?    @relation("TransferReceivedBy", fields: [receivedById], references: [id])
+
+  @@map("inventory_transfers")
+}
+
+model StockReceiving {
+  id              String   @id @default(uuid())
+  branchId        String
+  supplierId      String?
+  receivedById    String
+  referenceNumber String?
+  notes           String?
+  status          String   @default("PENDING") // PENDING, VERIFIED, COMPLETED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  branch          Branch   @relation(fields: [branchId], references: [id])
+  supplier        Supplier? @relation(fields: [supplierId], references: [id])
+  receivedBy      User     @relation(fields: [receivedById], references: [id])
+
+  items           StockReceivingItem[]
+
+  @@map("stock_receivings")
+}
+
+model StockReceivingItem {
+  id               String   @id @default(uuid())
+  stockReceivingId String
+  productId        String
+  productUnitId    String?
+  batchNumber      String?
+  expirationDate   DateTime?
+  quantityExpected Int?
+  quantityReceived Int
+  costPrice        Float
+  notes            String?
+  createdAt        DateTime @default(now())
+
+  stockReceiving   StockReceiving @relation(fields: [stockReceivingId], references: [id], onDelete: Cascade)
+  product          Product        @relation(fields: [productId], references: [id])
+  productUnit      ProductUnit?   @relation(fields: [productUnitId], references: [id])
+
+  @@map("stock_receiving_items")
+}
+
+// ============================================================
+// CUSTOMERS
+// ============================================================
+
+model Customer {
+  id         String   @id @default(uuid())
+  firstName  String
+  lastName   String
+  phone      String?
+  address    String?
+  birthday   DateTime?
+  notes      String?
+  discountId String?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  discount     Discount? @relation(fields: [discountId], references: [id])
+  transactions Transaction[]
+
+  @@map("customers")
+}
+
+// ============================================================
+// SALES & TRANSACTIONS
+// ============================================================
+
+enum PaymentMethod {
+  CASH
+  GCASH
+}
+
+enum TransactionStatus {
+  COMPLETED
+  VOIDED
+  REFUNDED
+}
+
+model Transaction {
+  id                String            @id @default(uuid())
+  branchId          String
+  customerId        String?
+  transactionNumber String            @unique
+  cashierId         String
+  subtotal          Float
+  discountAmount    Float             @default(0)
+  discountType      String?
+  total             Float
+  paymentMethod     PaymentMethod
+  amountPaid        Float
+  change            Float             @default(0)
+  status            TransactionStatus @default(COMPLETED)
+  notes             String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  branch            Branch            @relation(fields: [branchId], references: [id])
+  customer          Customer?         @relation(fields: [customerId], references: [id])
+  cashier           User              @relation(fields: [cashierId], references: [id])
+
+  items             TransactionItem[]
+  refunds           Refund[]
+
+  @@map("transactions")
+}
+
+model TransactionItem {
+  id             String   @id @default(uuid())
+  transactionId  String
+  productId      String
+  productUnitId  String
+  batchId        String?
+  unitName       String
+  quantity       Int
+  unitPrice      Float
+  discountAmount Float    @default(0)
+  subtotal       Float
+  createdAt      DateTime @default(now())
+
+  transaction    Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product        Product     @relation(fields: [productId], references: [id])
+  productUnit    ProductUnit @relation(fields: [productUnitId], references: [id])
+  batch          Batch?      @relation(fields: [batchId], references: [id])
+
+  @@map("transaction_items")
+}
+
+model Refund {
+  id            String   @id @default(uuid())
+  transactionId String
+  refundedById  String
+  reason        String
+  amount        Float
+  status        String   @default("COMPLETED") // COMPLETED, CANCELLED
+  createdAt     DateTime @default(now())
+
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  refundedBy    User        @relation(fields: [refundedById], references: [id])
+
+  @@map("refunds")
+}
+
+// ============================================================
+// DISCOUNTS
+// ============================================================
+
+enum DiscountValueType {
+  PERCENTAGE
+  FIXED
+}
+
+model Discount {
+  id        String            @id @default(uuid())
+  name      String
+  type      DiscountValueType
+  value     Float
+  isActive  Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  customers Customer[]
+
+  @@map("discounts")
+}
+
+// ============================================================
+// AUDIT & NOTIFICATIONS
+// ============================================================
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  branchId   String?
+  action     String
+  entityType String
+  entityId   String?
+  oldValues  String?  // JSON string
+  newValues  String?  // JSON string
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user       User?    @relation(fields: [userId], references: [id])
+  branch     Branch?  @relation(fields: [branchId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  branchId  String?
+  type      String   // LOW_STOCK, EXPIRING, SYSTEM
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  productId String?
+  createdAt DateTime @default(now())
+
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  product   Product? @relation(fields: [productId], references: [id])
+
+  @@map("notifications")
+}
+
+// ============================================================
+// SYNC QUEUE (Offline → Cloud)
+// ============================================================
+
+model SyncQueue {
+  id        String   @id @default(uuid())
+  branchId  String?
+  tableName String
+  recordId  String
+  action    String   // INSERT, UPDATE, DELETE
+  data      String   // JSON string of the record
+  synced    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  syncedAt  DateTime?
+
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+
+  @@map("sync_queue")
+}
