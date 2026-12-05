@@ -21,7 +21,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ROLE_LABELS } from "@/types";
 import type { Role } from "@/generated/prisma/enums";
-import { Plus, Pencil, UserX } from "lucide-react";
+import { Plus, Pencil, UserX, UserCheck, Trash2 } from "lucide-react";
+import { hasMinRole } from "@/types";
 import toast from "react-hot-toast";
 import { UserFormDialog } from "./user-form-dialog";
 
@@ -58,42 +59,43 @@ export default function UsersPage() {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleDeactivate = async (user: UserData) => {
-    if (!confirm(`Deactivate ${user.firstName} ${user.lastName}?`)) return;
+  const myRole = (session?.user?.role ?? "CASHIER") as Role;
+
+  const handleToggleActive = async (user: UserData) => {
+    const action = user.isActive ? "Deactivate" : "Reactivate";
+    if (!confirm(`${action} ${user.firstName} ${user.lastName}?`)) return;
+
+    const res = await fetch(`/api/users/${user.id}/deactivate`, { method: "POST" });
+    const json = await res.json();
+
+    if (json.success) {
+      toast.success(json.message);
+      fetchUsers();
+    } else {
+      toast.error(json.error || `Failed to ${action.toLowerCase()}`);
+    }
+  };
+
+  const handleDelete = async (user: UserData) => {
+    if (!confirm(`Permanently delete ${user.firstName} ${user.lastName}? This cannot be undone.`)) return;
 
     const res = await fetch(`/api/users/${user.id}`, { method: "DELETE" });
     const json = await res.json();
 
     if (json.success) {
-      toast.success("User deactivated");
+      toast.success("User permanently deleted");
       fetchUsers();
     } else {
-      toast.error(json.error || "Failed to deactivate user");
-    }
-  };
-
-  const handleReactivate = async (user: UserData) => {
-    const res = await fetch(`/api/users/${user.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isActive: true }),
-    });
-    const json = await res.json();
-
-    if (json.success) {
-      toast.success("User reactivated");
-      fetchUsers();
-    } else {
-      toast.error(json.error || "Failed to reactivate user");
+      toast.error(json.error || "Failed to delete user");
     }
   };
 
   const roleBadgeColor = (role: Role) => {
     const colors: Record<string, string> = {
       OWNER: "bg-status-error-bg text-status-error-text",
-      ADMIN: "bg-brand-primary/15 text-brand-teal",
-      BRANCH_MANAGER: "bg-brand-primary/20 text-brand-teal",
-      PHARMACIST: "bg-brand-secondary text-brand-teal",
+      ADMIN: "bg-accent-amber/15 text-accent-warm",
+      BRANCH_MANAGER: "bg-accent-amber/20 text-accent-warm",
+      PHARMACIST: "bg-accent-warm/15 text-accent-warm",
       CASHIER: "bg-status-warning-bg text-status-warning-text",
       INVENTORY_STAFF: "bg-surface-bg text-foreground",
     };
@@ -163,7 +165,7 @@ export default function UsersPage() {
                         variant={user.isActive ? "default" : "secondary"}
                         className={
                           user.isActive
-                            ? "bg-brand-secondary text-brand-teal"
+                            ? "bg-accent-warm/15 text-accent-warm"
                             : "bg-surface-bg text-muted-foreground"
                         }
                       >
@@ -184,23 +186,30 @@ export default function UsersPage() {
                             >
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            {user.isActive ? (
+                            {hasMinRole(myRole, "BRANCH_MANAGER") && (
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => handleDeactivate(user)}
-                                className="text-status-error-text hover:text-status-error-text"
+                                onClick={() => handleToggleActive(user)}
+                                className={user.isActive ? "text-status-warning-text" : "text-accent-warm"}
+                                title={user.isActive ? "Deactivate" : "Reactivate"}
                               >
-                                <UserX className="h-4 w-4" />
+                                {user.isActive ? (
+                                  <UserX className="h-4 w-4" />
+                                ) : (
+                                  <UserCheck className="h-4 w-4" />
+                                )}
                               </Button>
-                            ) : (
+                            )}
+                            {hasMinRole(myRole, "ADMIN") && (
                               <Button
                                 variant="ghost"
-                                size="sm"
-                                onClick={() => handleReactivate(user)}
-                                className="text-brand-teal"
+                                size="icon"
+                                onClick={() => handleDelete(user)}
+                                className="text-status-error-text"
+                                title="Permanently delete"
                               >
-                                Reactivate
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             )}
                           </>

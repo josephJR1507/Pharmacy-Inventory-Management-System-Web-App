@@ -61,17 +61,17 @@ const ENTITY_TYPES = [
 ];
 
 const actionColors: Record<string, string> = {
-  CREATE: "bg-brand-secondary text-brand-teal",
-  UPDATE: "bg-brand-primary/20 text-brand-teal",
+  CREATE: "bg-accent-warm/15 text-accent-warm",
+  UPDATE: "bg-accent-amber/20 text-accent-warm",
   DELETE: "bg-status-error-bg text-status-error-text",
   DEACTIVATE: "bg-status-warning-bg text-status-warning-text",
   VOID_TRANSACTION: "bg-status-error-bg text-status-error-text",
   REFUND_TRANSACTION: "bg-status-warning-bg text-status-warning-text",
-  CREATE_SALE: "bg-brand-secondary text-brand-teal",
-  RECEIVE_STOCK: "bg-brand-secondary text-brand-teal",
+  CREATE_SALE: "bg-accent-warm/15 text-accent-warm",
+  RECEIVE_STOCK: "bg-accent-warm/15 text-accent-warm",
   STOCK_ADJUSTMENT: "bg-status-warning-bg text-status-warning-text",
-  TRANSFER_STOCK: "bg-brand-primary/20 text-brand-teal",
-  BACKUP: "bg-brand-primary/20 text-brand-teal",
+  TRANSFER_STOCK: "bg-accent-amber/20 text-accent-warm",
+  BACKUP: "bg-accent-amber/20 text-accent-warm",
 };
 
 export default function AuditLogsPage() {

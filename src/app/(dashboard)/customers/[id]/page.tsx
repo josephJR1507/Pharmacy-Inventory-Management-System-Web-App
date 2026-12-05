@@ -61,7 +61,7 @@ type CustomerDetail = {
 };
 
 const statusColors: Record<string, string> = {
-  COMPLETED: "bg-brand-secondary text-brand-teal",
+  COMPLETED: "bg-accent-warm/15 text-accent-warm",
   VOIDED: "bg-status-error-bg text-status-error-text",
   REFUNDED: "bg-status-warning-bg text-status-warning-text",
 };
@@ -157,7 +157,7 @@ export default function CustomerDetailPage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <ShoppingCart className="h-5 w-5 text-brand-teal" />
+              <ShoppingCart className="h-5 w-5 text-accent-warm" />
               <span className="text-3xl font-bold">
                 {customer.stats.totalTransactions}
               </span>
@@ -172,8 +172,8 @@ export default function CustomerDetailPage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <PhilippinePeso className="h-5 w-5 text-brand-teal" />
-              <span className="text-3xl font-bold text-brand-teal">
+              <PhilippinePeso className="h-5 w-5 text-accent-warm" />
+              <span className="text-3xl font-bold text-accent-warm">
                 ₱{customer.stats.totalSpent.toFixed(2)}
               </span>
             </div>

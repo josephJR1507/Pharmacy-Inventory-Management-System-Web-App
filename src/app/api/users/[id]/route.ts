@@ -176,20 +176,23 @@ export async function DELETE(
     );
   }
 
-  await prisma.user.update({
-    where: { id },
-    data: { isActive: false },
-  });
-
   await prisma.auditLog.create({
     data: {
       userId: session.user.id,
       branchId: session.user.branchId,
-      action: "DEACTIVATE",
+      action: "DELETE",
       entityType: "User",
       entityId: id,
+      oldValues: JSON.stringify({
+        firstName: existingUser.firstName,
+        lastName: existingUser.lastName,
+        email: existingUser.email,
+        role: existingUser.role,
+      }),
     },
   });
 
-  return NextResponse.json({ success: true, message: "User deactivated" });
+  await prisma.user.delete({ where: { id } });
+
+  return NextResponse.json({ success: true, message: "User permanently deleted" });
 }

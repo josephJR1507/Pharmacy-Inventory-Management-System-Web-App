@@ -95,7 +95,7 @@ export default function SettingsPage() {
           <CardContent className="py-8 text-center">
             <p className="text-muted-foreground">
               View the full audit log at{" "}
-              <a href="/audit-logs" className="text-brand-teal font-medium hover:underline">
+              <a href="/audit-logs" className="text-accent-warm font-medium hover:underline">
                 Audit Logs
               </a>
             </p>

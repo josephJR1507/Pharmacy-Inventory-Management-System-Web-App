@@ -47,8 +47,17 @@ import {
   AlertTriangle,
   Package,
   Calendar,
+  Download,
+  Lightbulb,
 } from "lucide-react";
 import { format } from "date-fns";
+import {
+  downloadCSV,
+  getSalesInferences,
+  getProductInferences,
+  getInventoryInferences,
+  getExpiringInferences,
+} from "@/lib/report-utils";
 
 type SalesReport = {
   summary: {
@@ -126,7 +135,7 @@ const PERIODS = [
   { value: "custom", label: "Custom Range" },
 ];
 
-const PIE_COLORS = ["#3E7A74", "#9BC8E6"];
+const PIE_COLORS = ["#E8864A", "#D4935C"];
 
 export default function ReportsPage() {
   const [tab, setTab] = useState("sales");
@@ -176,6 +185,55 @@ export default function ReportsPage() {
 
   const fmt = (n: number) => `₱${n.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  const handleDownload = () => {
+    const dateSuffix = format(new Date(), "yyyy-MM-dd");
+
+    if (tab === "sales" && salesData) {
+      downloadCSV(`sales-report-${dateSuffix}`, [
+        "Date", "Sales (₱)", "Transactions",
+      ], salesData.dailySales.map((d) => [d.date, d.sales.toFixed(2), d.transactions]));
+    }
+
+    if (tab === "products" && productsData) {
+      const allProducts = [...productsData.bestSelling];
+      downloadCSV(`product-report-${dateSuffix}`, [
+        "Product", "Brand", "Qty Sold", "Revenue (₱)",
+      ], allProducts.map((p) => [p.name, p.brand || "", p.totalQty, p.totalRevenue.toFixed(2)]));
+    }
+
+    if (tab === "inventory" && inventoryData) {
+      downloadCSV(`inventory-report-${dateSuffix}`, [
+        "Product", "Brand", "Stock", "Unit", "Reorder Level", "Retail Price", "Retail Value", "Cost Value", "Status",
+      ], inventoryData.items.map((i) => [
+        i.productName, i.brand || "", i.quantity, i.unitName, i.reorderLevel,
+        i.retailPrice.toFixed(2), i.retailValue.toFixed(2), i.costValue.toFixed(2), i.isLow ? "LOW" : "OK",
+      ]));
+    }
+
+    if (tab === "expiring" && expiringData) {
+      const allBatches = [
+        ...expiringData.expired.map((b) => ({ ...b, status: "EXPIRED" })),
+        ...expiringData.expiringSoon.map((b) => ({ ...b, status: "EXPIRING" })),
+      ];
+      downloadCSV(`expiring-report-${dateSuffix}`, [
+        "Product", "Brand", "Batch", "Expiry Date", "Remaining", "Unit", "Supplier", "Status",
+      ], allBatches.map((b) => [
+        b.productName, b.brand || "", b.batchNumber || "", format(new Date(b.expirationDate), "yyyy-MM-dd"),
+        b.quantityRemaining, b.unitName, b.supplier || "", b.status,
+      ]));
+    }
+  };
+
+  const getInferences = (): string[] => {
+    if (tab === "sales" && salesData) return getSalesInferences(salesData);
+    if (tab === "products" && productsData) return getProductInferences(productsData);
+    if (tab === "inventory" && inventoryData) return getInventoryInferences(inventoryData);
+    if (tab === "expiring" && expiringData) return getExpiringInferences(expiringData);
+    return [];
+  };
+
+  const inferences = loading ? [] : getInferences();
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -183,6 +241,12 @@ export default function ReportsPage() {
           <h1 className="text-2xl font-bold text-foreground">Reports</h1>
           <p className="text-muted-foreground">Analytics and business insights</p>
         </div>
+        {!loading && (
+          <Button variant="outline" onClick={handleDownload}>
+            <Download className="mr-2 h-4 w-4" />
+            Download CSV
+          </Button>
+        )}
       </div>
 
       {/* Report type tabs + Period selector */}
@@ -236,6 +300,28 @@ export default function ReportsPage() {
         <p className="text-muted-foreground py-12 text-center">Loading report...</p>
       ) : (
         <>
+          {/* INFERENCES */}
+          {inferences.length > 0 && (
+            <Card className="border-accent-warm/10">
+              <CardHeader className="pb-3">
+                <div className="flex items-center gap-2">
+                  <Lightbulb className="h-5 w-5 text-accent-warm" />
+                  <CardTitle className="text-base">Insights</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  {inferences.map((text, i) => (
+                    <li key={i} className="flex items-start gap-2 text-sm">
+                      <span className="text-accent-warm mt-0.5">•</span>
+                      <span className="text-foreground/80">{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+
           {/* SALES REPORT */}
           {tab === "sales" && salesData && (
             <div className="space-y-6">
@@ -246,8 +332,8 @@ export default function ReportsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2">
-                      <PhilippinePeso className="h-5 w-5 text-brand-teal" />
-                      <span className="text-2xl font-bold text-brand-teal">
+                      <PhilippinePeso className="h-5 w-5 text-accent-warm" />
+                      <span className="text-2xl font-bold text-accent-warm">
                         {fmt(salesData.summary.totalSales)}
                       </span>
                     </div>
@@ -259,8 +345,8 @@ export default function ReportsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-brand-teal" />
-                      <span className="text-2xl font-bold text-brand-teal">
+                      <TrendingUp className="h-5 w-5 text-accent-warm" />
+                      <span className="text-2xl font-bold text-accent-warm">
                         {fmt(salesData.summary.totalProfit)}
                       </span>
                     </div>
@@ -272,7 +358,7 @@ export default function ReportsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2">
-                      <ShoppingCart className="h-5 w-5 text-brand-teal" />
+                      <ShoppingCart className="h-5 w-5 text-accent-warm" />
                       <span className="text-2xl font-bold">
                         {salesData.summary.totalTransactions}
                       </span>
@@ -300,13 +386,13 @@ export default function ReportsPage() {
                     {salesData.dailySales.length > 0 ? (
                       <ResponsiveContainer width="100%" height={300}>
                         <BarChart data={salesData.dailySales}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#D9D3CC" strokeOpacity={0.4} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" strokeOpacity={0.4} />
                           <XAxis dataKey="date" fontSize={12} />
                           <YAxis fontSize={12} />
                           <Tooltip
                             formatter={(value) => [fmt(Number(value)), "Sales"]}
                           />
-                          <Bar dataKey="sales" fill="#3E7A74" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="sales" fill="#E8864A" radius={[4, 4, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
@@ -496,7 +582,7 @@ export default function ReportsPage() {
                     <CardTitle className="text-sm font-medium text-muted-foreground">Retail Value</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <span className="text-2xl font-bold text-brand-teal">
+                    <span className="text-2xl font-bold text-accent-warm">
                       {fmt(inventoryData.summary.totalRetailValue)}
                     </span>
                   </CardContent>
@@ -561,7 +647,7 @@ export default function ReportsPage() {
                                 <AlertTriangle className="h-3 w-3 mr-1" />Low
                               </Badge>
                             ) : (
-                              <Badge className="bg-brand-secondary text-brand-teal" variant="secondary">
+                              <Badge className="bg-accent-warm/15 text-accent-warm" variant="secondary">
                                 OK
                               </Badge>
                             )}

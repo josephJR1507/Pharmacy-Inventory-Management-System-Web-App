@@ -46,14 +46,14 @@ const typeColors: Record<string, string> = {
   LOW_STOCK: "border-l-status-warning-text bg-status-warning-bg/50",
   EXPIRING: "border-l-status-warning-text bg-status-warning-bg/40",
   EXPIRED: "border-l-status-error-text bg-status-error-bg/50",
-  SYSTEM: "border-l-brand-primary bg-brand-primary/10",
+  SYSTEM: "border-l-brand-primary bg-accent-amber/10",
 };
 
 const typeBadgeColors: Record<string, string> = {
   LOW_STOCK: "bg-status-warning-bg text-status-warning-text",
   EXPIRING: "bg-status-warning-bg text-status-warning-text",
   EXPIRED: "bg-status-error-bg text-status-error-text",
-  SYSTEM: "bg-brand-primary/20 text-brand-teal",
+  SYSTEM: "bg-accent-amber/20 text-accent-warm",
 };
 
 export default function NotificationsPage() {
@@ -208,7 +208,7 @@ export default function NotificationsPage() {
                           {notif.type.replace("_", " ")}
                         </Badge>
                         {!notif.isRead && (
-                          <span className="h-2 w-2 rounded-full bg-brand-secondary/300" />
+                          <span className="h-2 w-2 rounded-full bg-accent-warm/15/300" />
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground">{notif.message}</p>

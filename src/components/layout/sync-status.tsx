@@ -81,16 +81,16 @@ export function SyncStatus() {
             disabled={syncing}
           >
             {syncing ? (
-              <RefreshCw className="h-4 w-4 animate-spin text-brand-primary" />
+              <RefreshCw className="h-4 w-4 animate-spin text-accent-amber" />
             ) : !isOnline ? (
               <CloudOff className="h-4 w-4 text-status-warning-text" />
             ) : pending > 0 ? (
-              <Cloud className="h-4 w-4 text-brand-primary" />
+              <Cloud className="h-4 w-4 text-accent-amber" />
             ) : (
-              <Check className="h-4 w-4 text-brand-teal" />
+              <Check className="h-4 w-4 text-accent-warm" />
             )}
             {pending > 0 && !syncing && (
-              <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 rounded-full bg-brand-primary text-white text-[10px] flex items-center justify-center px-1">
+              <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 rounded-full bg-accent-amber text-white text-[10px] flex items-center justify-center px-1">
                 {pending > 99 ? "99+" : pending}
               </span>
             )}

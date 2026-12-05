@@ -58,8 +58,8 @@ type Product = { id: string; name: string; brand: string | null };
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-yellow-100 text-yellow-700",
-  IN_TRANSIT: "bg-brand-primary/20 text-brand-teal",
-  COMPLETED: "bg-brand-secondary text-brand-teal",
+  IN_TRANSIT: "bg-accent-amber/20 text-accent-warm",
+  COMPLETED: "bg-accent-warm/15 text-accent-warm",
   CANCELLED: "bg-surface-bg text-muted-foreground",
 };
 

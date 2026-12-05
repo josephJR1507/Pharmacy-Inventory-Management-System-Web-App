@@ -37,6 +37,8 @@ type Branch = {
   name: string;
 };
 
+type FieldErrors = Record<string, string>;
+
 const roles: Role[] = [
   "ADMIN",
   "BRANCH_MANAGER",
@@ -44,6 +46,53 @@ const roles: Role[] = [
   "CASHIER",
   "INVENTORY_STAFF",
 ];
+
+function validateForm(
+  form: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    role: string;
+    branchId: string;
+  },
+  isEdit: boolean
+): FieldErrors {
+  const errors: FieldErrors = {};
+
+  if (!form.firstName.trim()) errors.firstName = "First name is required";
+  if (!form.lastName.trim()) errors.lastName = "Last name is required";
+
+  if (!form.email.trim()) {
+    errors.email = "Email is required";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    errors.email = "Invalid email address";
+  }
+
+  if (!isEdit || form.password) {
+    if (!isEdit && !form.password) {
+      errors.password = "Password is required";
+    } else if (form.password.length < 8) {
+      errors.password = "Must be at least 8 characters";
+    } else if (!/[A-Z]/.test(form.password)) {
+      errors.password = "Must contain at least one uppercase letter";
+    } else if (!/[a-z]/.test(form.password)) {
+      errors.password = "Must contain at least one lowercase letter";
+    } else if (!/[0-9]/.test(form.password)) {
+      errors.password = "Must contain at least one number";
+    }
+  }
+
+  if (!form.role) errors.role = "Please select a role";
+  if (!form.branchId) errors.branchId = "Please select a branch";
+
+  return errors;
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="text-xs text-status-error-text mt-1">{message}</p>;
+}
 
 export function UserFormDialog({
   open,
@@ -59,6 +108,8 @@ export function UserFormDialog({
   const isEdit = !!user;
   const [branches, setBranches] = useState<Branch[]>([]);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitted, setSubmitted] = useState(false);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -72,6 +123,9 @@ export function UserFormDialog({
 
   useEffect(() => {
     if (open) {
+      setErrors({});
+      setSubmitted(false);
+
       fetch("/api/branches")
         .then((r) => r.json())
         .then((json) => {
@@ -103,8 +157,24 @@ export function UserFormDialog({
     }
   }, [open, user]);
 
+  // Re-validate on change after first submit attempt
+  useEffect(() => {
+    if (submitted) {
+      setErrors(validateForm(form, isEdit));
+    }
+  }, [form, submitted, isEdit]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitted(true);
+
+    const validationErrors = validateForm(form, isEdit);
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
     setLoading(true);
 
     const payload: Record<string, unknown> = { ...form };
@@ -146,42 +216,45 @@ export function UserFormDialog({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="firstName">First Name</Label>
+            <div className="space-y-1">
+              <Label htmlFor="firstName">First Name *</Label>
               <Input
                 id="firstName"
                 value={form.firstName}
                 onChange={(e) =>
                   setForm({ ...form, firstName: e.target.value })
                 }
-                required
+                className={errors.firstName ? "border-status-error-text" : ""}
               />
+              <FieldError message={errors.firstName} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="lastName">Last Name</Label>
+            <div className="space-y-1">
+              <Label htmlFor="lastName">Last Name *</Label>
               <Input
                 id="lastName"
                 value={form.lastName}
                 onChange={(e) =>
                   setForm({ ...form, lastName: e.target.value })
                 }
-                required
+                className={errors.lastName ? "border-status-error-text" : ""}
               />
+              <FieldError message={errors.lastName} />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+          <div className="space-y-1">
+            <Label htmlFor="email">Email *</Label>
             <Input
               id="email"
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              required
+              className={errors.email ? "border-status-error-text" : ""}
             />
+            <FieldError message={errors.email} />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1">
             <Label htmlFor="phone">Phone (optional)</Label>
             <Input
               id="phone"
@@ -190,29 +263,35 @@ export function UserFormDialog({
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1">
             <Label htmlFor="password">
-              {isEdit ? "New Password (leave blank to keep)" : "Password"}
+              {isEdit ? "New Password (leave blank to keep)" : "Password *"}
             </Label>
             <Input
               id="password"
               type="password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              required={!isEdit}
-              minLength={6}
+              className={errors.password ? "border-status-error-text" : ""}
             />
+            {errors.password ? (
+              <FieldError message={errors.password} />
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Min 8 characters, with uppercase, lowercase, and a number
+              </p>
+            )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="role">Role</Label>
+          <div className="space-y-1">
+            <Label htmlFor="role">Role *</Label>
             <Select
               value={form.role}
               onValueChange={(value) => {
                 if (value) setForm({ ...form, role: value as Role });
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger className={errors.role ? "border-status-error-text" : ""}>
                 <SelectValue placeholder="Select role" />
               </SelectTrigger>
               <SelectContent>
@@ -223,17 +302,18 @@ export function UserFormDialog({
                 ))}
               </SelectContent>
             </Select>
+            <FieldError message={errors.role} />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="branch">Branch</Label>
+          <div className="space-y-1">
+            <Label htmlFor="branch">Branch *</Label>
             <Select
               value={form.branchId}
               onValueChange={(value) =>
                 setForm({ ...form, branchId: value ?? "" })
               }
             >
-              <SelectTrigger>
+              <SelectTrigger className={errors.branchId ? "border-status-error-text" : ""}>
                 <SelectValue placeholder="Select branch" />
               </SelectTrigger>
               <SelectContent>
@@ -244,6 +324,7 @@ export function UserFormDialog({
                 ))}
               </SelectContent>
             </Select>
+            <FieldError message={errors.branchId} />
           </div>
 
           <div className="flex justify-end gap-3 pt-4">
@@ -256,7 +337,6 @@ export function UserFormDialog({
             </Button>
             <Button
               type="submit"
-             
               disabled={loading}
             >
               {loading

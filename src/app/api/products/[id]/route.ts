@@ -201,7 +201,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
-  if (!session?.user || !hasMinRole(session.user.role as Role, "ADMIN")) {
+  if (!session?.user || !hasMinRole(session.user.role as Role, "PHARMACIST")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 

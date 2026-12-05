@@ -8,7 +8,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto rounded-2xl bg-surface-card shadow-card"
+      className="relative w-full overflow-x-auto rounded-card bg-white/[0.03] backdrop-blur-xl border border-white/[0.06]"
     >
       <table
         data-slot="table"
@@ -23,7 +23,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-surface-bg/60 [&_tr]:border-b [&_tr]:border-surface-border/40", className)}
+      className={cn("bg-white/[0.03] [&_tr]:border-b [&_tr]:border-white/[0.06]", className)}
       {...props}
     />
   )
@@ -43,10 +43,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn(
-        "border-t border-surface-border bg-surface-bg/50 font-medium [&>tr]:last:border-b-0",
-        className
-      )}
+      className={cn("border-t border-white/[0.06] bg-white/[0.02] font-medium [&>tr]:last:border-b-0", className)}
       {...props}
     />
   )
@@ -56,10 +53,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn(
-        "border-b border-surface-border/30 transition-colors duration-150 hover:bg-brand-primary/[0.03]",
-        className
-      )}
+      className={cn("border-b border-white/[0.04] transition-colors duration-150 hover:bg-white/[0.03]", className)}
       {...props}
     />
   )
@@ -69,10 +63,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
-      className={cn(
-        "h-12 px-5 text-left align-middle font-semibold whitespace-nowrap text-brand-teal/80 text-xs uppercase tracking-wider [&:has([role=checkbox])]:pr-0",
-        className
-      )}
+      className={cn("h-12 px-5 text-left align-middle font-medium whitespace-nowrap text-muted-foreground text-xs uppercase tracking-wider [&:has([role=checkbox])]:pr-0", className)}
       {...props}
     />
   )
@@ -82,19 +73,13 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn(
-        "h-14 px-5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
-        className
-      )}
+      className={cn("h-14 px-5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0", className)}
       {...props}
     />
   )
 }
 
-function TableCaption({
-  className,
-  ...props
-}: React.ComponentProps<"caption">) {
+function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
   return (
     <caption
       data-slot="table-caption"
@@ -104,13 +89,4 @@ function TableCaption({
   )
 }
 
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
-}
+export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption }

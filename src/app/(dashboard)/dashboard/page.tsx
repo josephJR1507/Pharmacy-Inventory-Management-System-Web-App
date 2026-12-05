@@ -39,19 +39,19 @@ export default async function DashboardPage() {
       title: "Total Products",
       value: productCount,
       icon: Package,
-      accent: "text-brand-primary",
+      accent: "text-accent-amber",
     },
     {
       title: "Today's Sales",
       value: todayTransactions,
       icon: ShoppingCart,
-      accent: "text-brand-teal",
+      accent: "text-accent-warm",
     },
     {
       title: "Customers",
       value: customerCount,
       icon: Users,
-      accent: "text-brand-teal",
+      accent: "text-accent-warm",
     },
     {
       title: "Low Stock",

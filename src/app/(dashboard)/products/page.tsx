@@ -27,7 +27,8 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Eye, Pencil } from "lucide-react";
+import { Plus, Search, Eye, Pencil, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 type ProductUnit = {
   unitName: string;
@@ -245,7 +246,7 @@ export default function ProductsPage() {
                         <Badge
                           className={
                             product.isActive
-                              ? "bg-brand-secondary text-brand-teal"
+                              ? "bg-accent-warm/15 text-accent-warm"
                               : "bg-surface-bg text-muted-foreground"
                           }
                           variant="secondary"
@@ -265,6 +266,24 @@ export default function ProductsPage() {
                               <Pencil className="h-4 w-4" />
                             </Button>
                           </Link>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-status-error-text"
+                            onClick={async () => {
+                              if (!confirm(`Delete "${product.name}"? This will deactivate the product.`)) return;
+                              const res = await fetch(`/api/products/${product.id}`, { method: "DELETE" });
+                              const json = await res.json();
+                              if (json.success) {
+                                toast.success("Product deleted");
+                                fetchProducts();
+                              } else {
+                                toast.error(json.error || "Failed to delete");
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>

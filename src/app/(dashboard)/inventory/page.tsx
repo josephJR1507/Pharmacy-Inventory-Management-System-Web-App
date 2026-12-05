@@ -244,7 +244,7 @@ export default function InventoryPage() {
                       </TableCell>
                       <TableCell>
                         <button
-                          className="text-sm text-brand-teal hover:underline cursor-pointer"
+                          className="text-sm text-accent-warm hover:underline cursor-pointer"
                           onClick={() => {
                             setReorderDialog(item);
                             setReorderValue(item.reorderLevel);
@@ -272,7 +272,7 @@ export default function InventoryPage() {
                             </Badge>
                           )}
                           {!isLow && !isExpiring && (
-                            <Badge className="bg-brand-secondary text-brand-teal" variant="secondary">
+                            <Badge className="bg-accent-warm/15 text-accent-warm" variant="secondary">
                               OK
                             </Badge>
                           )}

@@ -9,19 +9,17 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-brand-teal text-white",
-        secondary: "bg-surface-bg text-muted-foreground",
-        success: "bg-brand-secondary text-brand-teal",
+        default: "bg-accent-warm/15 text-accent-warm border-accent-warm/10",
+        secondary: "bg-white/[0.06] text-muted-foreground",
+        success: "bg-status-success-bg text-status-success-text",
         warning: "bg-status-warning-bg text-status-warning-text",
         destructive: "bg-status-error-bg text-status-error-text",
-        outline: "border-surface-border text-foreground",
-        ghost: "hover:bg-surface-bg hover:text-muted-foreground",
-        link: "text-brand-teal underline-offset-4 hover:underline",
+        outline: "border-white/[0.1] text-foreground",
+        ghost: "hover:bg-white/[0.06] hover:text-foreground",
+        link: "text-accent-warm underline-offset-4 hover:underline",
       },
     },
-    defaultVariants: {
-      variant: "default",
-    },
+    defaultVariants: { variant: "default" },
   }
 )
 
@@ -33,17 +31,9 @@ function Badge({
 }: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
   return useRender({
     defaultTagName: "span",
-    props: mergeProps<"span">(
-      {
-        className: cn(badgeVariants({ variant }), className),
-      },
-      props
-    ),
+    props: mergeProps<"span">({ className: cn(badgeVariants({ variant }), className) }, props),
     render,
-    state: {
-      slot: "badge",
-      variant,
-    },
+    state: { slot: "badge", variant },
   })
 }
 

@@ -12,6 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { AnimatedLogo } from "./animated-logo";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -22,7 +23,6 @@ import {
   Truck,
   BarChart3,
   Settings,
-  Pill,
   Bell,
   Tags,
   Receipt,
@@ -71,18 +71,15 @@ export function MobileSidebar({
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
-      <SheetContent side="left" className="w-[260px] p-0 bg-brand-teal border-none rounded-r-sidebar">
-        <SheetHeader className="flex h-[72px] items-center gap-3 px-6">
+      <SheetContent side="left" className="w-[250px] p-0 bg-[#0F1219] border-r border-surface-border">
+        <SheetHeader className="flex h-16 items-center px-5 border-b border-surface-border">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-white/15 rounded-2xl flex items-center justify-center">
-              <Pill className="w-5 h-5 text-white" />
-            </div>
-            <SheetTitle className="font-bold text-white text-sm">
-              Woodwards Pharmacy
+            <SheetTitle>
+              <AnimatedLogo />
             </SheetTitle>
           </div>
         </SheetHeader>
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
           {filteredItems.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(item.href + "/");
@@ -92,13 +89,13 @@ export function MobileSidebar({
                 href={item.href}
                 onClick={onClose}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium transition-all duration-200",
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-all duration-200",
                   isActive
-                    ? "bg-white/12 text-white"
-                    : "text-white/75 hover:bg-white/6 hover:text-white"
+                    ? "bg-accent-warm/10 text-accent-warm"
+                    : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
                 )}
               >
-                <item.icon className="h-5 w-5 shrink-0" />
+                <item.icon className="h-[18px] w-[18px] shrink-0" />
                 {item.label}
               </Link>
             );

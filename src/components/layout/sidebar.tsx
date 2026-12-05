@@ -8,28 +8,11 @@ import { hasMinRole } from "@/types";
 import type { Role } from "@/generated/prisma/enums";
 import { AnimatedLogo } from "./animated-logo";
 import {
-  LayoutDashboard,
-  ShoppingCart,
-  Package,
-  Boxes,
-  Users,
-  UserCircle,
-  Truck,
-  BarChart3,
-  Settings,
-  Bell,
-  Tags,
-  Receipt,
-  Building2,
-  ScrollText,
+  LayoutDashboard, ShoppingCart, Package, Boxes, Users, UserCircle,
+  Truck, BarChart3, Settings, Bell, Tags, Receipt, Building2, ScrollText,
 } from "lucide-react";
 
-type NavItem = {
-  label: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  minRole: Role;
-};
+type NavItem = { label: string; href: string; icon: React.ComponentType<{ className?: string }>; minRole: Role };
 
 const navItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, minRole: "CASHIER" },
@@ -52,51 +35,35 @@ export function Sidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const userRole = (session?.user?.role ?? "CASHIER") as Role;
-
-  const filteredItems = navItems.filter((item) =>
-    hasMinRole(userRole, item.minRole)
-  );
+  const filteredItems = navItems.filter((item) => hasMinRole(userRole, item.minRole));
 
   return (
-    <aside className="hidden lg:flex lg:flex-col lg:w-[260px] bg-gradient-to-b from-brand-teal to-[#2D5F5A] rounded-r-sidebar">
-      {/* Animated Logo */}
-      <div className="flex h-20 items-center px-5 border-b border-white/8">
+    <aside className="hidden lg:flex lg:flex-col lg:w-[250px] bg-[#151110]/80 backdrop-blur-xl border-r border-white/[0.06]">
+      <div className="flex h-16 items-center px-5 border-b border-white/[0.06]">
         <AnimatedLogo />
       </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-0.5">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
         {filteredItems.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
+          const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
           return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-2xl px-4 py-2.5 text-[13px] font-medium transition-all duration-200",
+                "flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200",
                 isActive
-                  ? "bg-white/15 text-white shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
-                  : "text-white/65 hover:bg-white/8 hover:text-white"
+                  ? "bg-accent-warm/10 text-accent-warm border border-accent-warm/10"
+                  : "text-white/40 hover:bg-white/[0.04] hover:text-white/70 border border-transparent"
               )}
             >
-              <item.icon
-                className={cn(
-                  "h-[18px] w-[18px] shrink-0 transition-transform duration-200",
-                  isActive && "scale-110"
-                )}
-              />
+              <item.icon className={cn("h-[18px] w-[18px] shrink-0", isActive && "drop-shadow-[0_0_6px_rgba(232,134,74,0.4)]")} />
               {item.label}
             </Link>
           );
         })}
       </nav>
-
-      {/* Bottom brand mark */}
-      <div className="px-5 py-4 border-t border-white/8">
-        <p className="text-[10px] text-white/30 tracking-widest uppercase">
-          Pharmacy Management
-        </p>
+      <div className="px-5 py-3 border-t border-white/[0.06]">
+        <p className="text-[10px] text-white/20 tracking-widest uppercase">Pharmacy Management</p>
       </div>
     </aside>
   );

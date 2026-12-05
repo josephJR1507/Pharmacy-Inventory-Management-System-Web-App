@@ -48,11 +48,11 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-surface-bg">
       <Card className="w-full max-w-md mx-4">
         <CardHeader className="text-center space-y-4">
-          <div className="mx-auto w-16 h-16 bg-brand-secondary rounded-2xl flex items-center justify-center">
-            <Pill className="w-8 h-8 text-brand-teal" />
+          <div className="mx-auto w-16 h-16 bg-accent-warm/10 border border-accent-warm/20 rounded-2xl flex items-center justify-center">
+            <Pill className="w-8 h-8 text-accent-warm" />
           </div>
           <div>
-            <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
+            <CardTitle className="text-2xl font-bold tracking-tight">
               Woodwards Pharmacy
             </CardTitle>
             <CardDescription>
@@ -63,7 +63,7 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="bg-status-error-bg text-status-error-text text-sm p-3 rounded-input">
+              <div className="bg-status-error-bg text-status-error-text text-sm p-3 rounded-input border border-neon-coral/20">
                 {error}
               </div>
             )}

@@ -295,7 +295,7 @@ export default function POSPage() {
                       key={unit.id}
                       onClick={() => addToCart(product, unit)}
                       disabled={stock < unit.conversionFactor}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-surface-border bg-surface-bg hover:bg-brand-teal hover:text-white hover:border-brand-teal transition-all duration-150 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-surface-border bg-surface-bg hover:bg-accent-warm hover:text-white hover:border-accent-warm transition-all duration-150 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
                     >
                       <Plus className="h-4 w-4" />
                       {unit.unitName} — ₱{unit.sellingPrice.toFixed(2)}
@@ -360,7 +360,7 @@ export default function POSPage() {
                   <p className="text-xs text-muted-foreground">
                     ₱{item.unitPrice.toFixed(2)} / {item.unitName}
                     {item.discountAmount > 0 && (
-                      <span className="text-brand-teal ml-1">-₱{item.discountAmount.toFixed(2)}</span>
+                      <span className="text-accent-warm ml-1">-₱{item.discountAmount.toFixed(2)}</span>
                     )}
                   </p>
                 </div>
@@ -411,8 +411,8 @@ export default function POSPage() {
                   }}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
                     cart.discountType === d.name
-                      ? "bg-brand-teal text-white"
-                      : "bg-surface-bg text-muted-foreground hover:bg-brand-teal/10"
+                      ? "bg-accent-warm text-white"
+                      : "bg-surface-bg text-muted-foreground hover:bg-accent-warm/10"
                   }`}
                 >
                   {d.name}
@@ -429,7 +429,7 @@ export default function POSPage() {
             <span>₱{subtotal.toFixed(2)}</span>
           </div>
           {cart.discountAmount > 0 && (
-            <div className="flex justify-between text-sm text-brand-teal">
+            <div className="flex justify-between text-sm text-accent-warm">
               <span>Discount ({cart.discountType})</span>
               <span>-₱{cart.discountAmount.toFixed(2)}</span>
             </div>
@@ -439,7 +439,7 @@ export default function POSPage() {
             <span>₱{total.toFixed(2)}</span>
           </div>
           <button
-            className="w-full h-14 rounded-2xl bg-brand-teal text-white text-lg font-semibold flex items-center justify-center gap-2 hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none shadow-[0_4px_12px_rgba(62,122,116,0.3)] cursor-pointer"
+            className="w-full h-14 rounded-2xl bg-accent-warm text-white text-lg font-semibold flex items-center justify-center gap-2 hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none shadow-glow cursor-pointer"
             disabled={cart.items.length === 0}
             onClick={() => {
               cart.setAmountPaid(Math.ceil(total));
@@ -495,9 +495,9 @@ export default function POSPage() {
               />
             </div>
             {cart.amountPaid >= total && (
-              <div className="bg-brand-secondary/30 p-3 rounded-lg text-center">
+              <div className="bg-accent-warm/15/30 p-3 rounded-lg text-center">
                 <span className="text-sm text-muted-foreground">Change</span>
-                <p className="text-2xl font-bold text-brand-teal">
+                <p className="text-2xl font-bold text-accent-warm">
                   ₱{(cart.amountPaid - total).toFixed(2)}
                 </p>
               </div>
@@ -535,7 +535,7 @@ export default function POSPage() {
           </DialogHeader>
           <div className="space-y-4">
             {cart.customerId && (
-              <div className="flex items-center justify-between bg-brand-secondary/30 p-2 rounded-lg">
+              <div className="flex items-center justify-between bg-accent-warm/15/30 p-2 rounded-lg">
                 <span className="text-sm font-medium">{cart.customerName}</span>
                 <Button
                   variant="ghost"
@@ -581,7 +581,7 @@ export default function POSPage() {
                       {c.phone && <p className="text-xs text-muted-foreground">{c.phone}</p>}
                     </div>
                     {c.discount && (
-                      <span className="text-xs bg-brand-secondary text-brand-teal px-2 py-0.5 rounded-full">
+                      <span className="text-xs bg-accent-warm/15 text-accent-warm px-2 py-0.5 rounded-full">
                         {c.discount.name}
                       </span>
                     )}

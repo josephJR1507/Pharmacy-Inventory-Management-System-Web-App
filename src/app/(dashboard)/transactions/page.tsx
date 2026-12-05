@@ -63,7 +63,7 @@ type Transaction = {
 };
 
 const statusColors: Record<string, string> = {
-  COMPLETED: "bg-brand-secondary text-brand-teal",
+  COMPLETED: "bg-accent-warm/15 text-accent-warm",
   VOIDED: "bg-status-error-bg text-status-error-text",
   REFUNDED: "bg-status-warning-bg text-status-warning-text",
 };
@@ -207,7 +207,7 @@ export default function TransactionsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-brand-teal">
+            <p className="text-3xl font-bold text-accent-warm">
               ₱{dayTotal.toFixed(2)}
             </p>
           </CardContent>
@@ -347,7 +347,7 @@ export default function TransactionsPage() {
                   <span>₱{selectedTxn.subtotal.toFixed(2)}</span>
                 </div>
                 {selectedTxn.discountAmount > 0 && (
-                  <div className="flex justify-between text-brand-teal">
+                  <div className="flex justify-between text-accent-warm">
                     <span>Discount</span>
                     <span>-₱{selectedTxn.discountAmount.toFixed(2)}</span>
                   </div>

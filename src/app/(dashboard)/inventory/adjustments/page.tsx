@@ -65,8 +65,8 @@ const typeColors: Record<string, string> = {
   DAMAGE: "bg-status-error-bg text-status-error-text",
   LOSS: "bg-status-error-bg text-status-error-text",
   EXPIRED: "bg-status-warning-bg text-status-warning-text",
-  ADJUSTMENT: "bg-brand-primary/20 text-brand-teal",
-  RETURN: "bg-brand-primary/15 text-brand-teal",
+  ADJUSTMENT: "bg-accent-amber/20 text-accent-warm",
+  RETURN: "bg-accent-amber/15 text-accent-warm",
 };
 
 export default function AdjustmentsPage() {
@@ -196,7 +196,7 @@ export default function AdjustmentsPage() {
                       className={
                         adj.quantity < 0
                           ? "text-status-error-text font-medium"
-                          : "text-brand-teal font-medium"
+                          : "text-accent-warm font-medium"
                       }
                     >
                       {adj.quantity > 0 ? "+" : ""}
