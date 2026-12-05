@@ -5,13 +5,14 @@ import bcryptjs from "bcryptjs";
 import { hasMinRole, canManageRole } from "@/types";
 import type { Role } from "@/generated/prisma/enums";
 import { z } from "zod";
+import { passwordSchema, branchIdSchema } from "@/lib/user-validation";
 
 const updateUserSchema = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
   email: z.string().email().optional(),
   phone: z.string().optional(),
-  password: z.string().min(6).optional(),
+  password: passwordSchema.optional(),
   role: z
     .enum([
       "OWNER",
@@ -22,7 +23,7 @@ const updateUserSchema = z.object({
       "INVENTORY_STAFF",
     ])
     .optional(),
-  branchId: z.string().uuid().optional(),
+  branchId: branchIdSchema.optional(),
   isActive: z.boolean().optional(),
 });
 

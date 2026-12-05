@@ -5,18 +5,14 @@ import bcryptjs from "bcryptjs";
 import { hasMinRole, canManageRole } from "@/types";
 import type { Role } from "@/generated/prisma/enums";
 import { z } from "zod";
+import { passwordSchema, branchIdSchema } from "@/lib/user-validation";
 
 const createUserSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/[0-9]/, "Password must contain at least one number"),
+  password: passwordSchema,
   role: z.enum([
     "OWNER",
     "ADMIN",
@@ -25,7 +21,7 @@ const createUserSchema = z.object({
     "CASHIER",
     "INVENTORY_STAFF",
   ], { message: "Please select a role" }),
-  branchId: z.string().min(1, "Please select a branch"),
+  branchId: branchIdSchema,
 });
 
 export async function GET() {
