@@ -8,7 +8,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto rounded-card bg-white/[0.03] backdrop-blur-xl border border-white/[0.06]"
+      className="relative w-full overflow-x-auto rounded-card bg-surface-card border border-surface-border"
     >
       <table
         data-slot="table"
@@ -23,7 +23,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-white/[0.03] [&_tr]:border-b [&_tr]:border-white/[0.06]", className)}
+      className={cn("bg-brand-tint [&_tr]:border-b [&_tr]:border-surface-border", className)}
       {...props}
     />
   )
@@ -43,7 +43,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t border-white/[0.06] bg-white/[0.02] font-medium [&>tr]:last:border-b-0", className)}
+      className={cn("border-t border-surface-border bg-surface-bg font-medium [&>tr]:last:border-b-0", className)}
       {...props}
     />
   )
@@ -53,7 +53,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("border-b border-white/[0.04] transition-colors duration-150 hover:bg-white/[0.03]", className)}
+      className={cn("border-b border-surface-border transition-colors duration-150 hover:bg-surface-bg", className)}
       {...props}
     />
   )
@@ -63,7 +63,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
-      className={cn("h-12 px-5 text-left align-middle font-medium whitespace-nowrap text-muted-foreground text-xs uppercase tracking-wider [&:has([role=checkbox])]:pr-0", className)}
+      className={cn("h-12 px-5 text-left align-middle font-bold whitespace-nowrap text-brand-deep text-sm [&:has([role=checkbox])]:pr-0", className)}
       {...props}
     />
   )

@@ -65,7 +65,7 @@ export function generateReceiptHTML(data: ReceiptData): string {
     .total-row td { font-weight: bold; font-size: 14px; padding-top: 4px; }
     .btn-print {
       display: block; width: 100%; padding: 10px; margin-top: 20px;
-      background: #059669; color: white; border: none; border-radius: 6px;
+      background: #176B45; color: white; border: none; border-radius: 6px;
       font-size: 14px; cursor: pointer;
     }
   </style>

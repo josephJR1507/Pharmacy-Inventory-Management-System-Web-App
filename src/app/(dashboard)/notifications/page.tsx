@@ -46,14 +46,14 @@ const typeColors: Record<string, string> = {
   LOW_STOCK: "border-l-status-warning-text bg-status-warning-bg/50",
   EXPIRING: "border-l-status-warning-text bg-status-warning-bg/40",
   EXPIRED: "border-l-status-error-text bg-status-error-bg/50",
-  SYSTEM: "border-l-brand-primary bg-accent-amber/10",
+  SYSTEM: "border-l-brand bg-brand-tint",
 };
 
 const typeBadgeColors: Record<string, string> = {
   LOW_STOCK: "bg-status-warning-bg text-status-warning-text",
   EXPIRING: "bg-status-warning-bg text-status-warning-text",
   EXPIRED: "bg-status-error-bg text-status-error-text",
-  SYSTEM: "bg-accent-amber/20 text-accent-warm",
+  SYSTEM: "bg-brand/20 text-brand",
 };
 
 export default function NotificationsPage() {
@@ -123,7 +123,7 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Notifications</h1>
+          <h1 className="text-2xl font-bold text-foreground">Alerts</h1>
           <p className="text-muted-foreground">
             {unreadCount > 0
               ? `${unreadCount} unread notification${unreadCount !== 1 ? "s" : ""}`
@@ -208,7 +208,7 @@ export default function NotificationsPage() {
                           {notif.type.replace("_", " ")}
                         </Badge>
                         {!notif.isRead && (
-                          <span className="h-2 w-2 rounded-full bg-accent-warm/15/300" />
+                          <span className="h-2 w-2 rounded-full bg-brand" />
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground">{notif.message}</p>
@@ -235,12 +235,12 @@ export default function NotificationsPage() {
                         </Button>
                       )}
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground"
+                        variant="outline"
+                        size="sm"
                         onClick={() => deleteNotification(notif.id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
+                            Delete
                       </Button>
                     </div>
                   </div>

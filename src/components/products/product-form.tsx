@@ -235,7 +235,8 @@ export function ProductForm({ product }: { product?: ProductData }) {
             <div className="space-y-2">
               <Label htmlFor="category">Category</Label>
               <Select
-                value={form.categoryId}
+                items={[{ value: "none", label: "No category" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+                value={form.categoryId || null}
                 onValueChange={(v) =>
                   setForm({ ...form, categoryId: v === "none" ? "" : (v ?? "") })
                 }
@@ -422,7 +423,8 @@ export function ProductForm({ product }: { product?: ProductData }) {
                   <div className="flex-1 space-y-1">
                     <Label className="text-xs">Supplier</Label>
                     <Select
-                      value={link.supplierId}
+                      items={suppliers.map((s) => ({ value: s.id, label: s.name }))}
+                      value={link.supplierId || null}
                       onValueChange={(v) =>
                         updateSupplier(i, "supplierId", v ?? "")
                       }

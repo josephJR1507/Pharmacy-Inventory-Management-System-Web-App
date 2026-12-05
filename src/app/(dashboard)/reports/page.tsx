@@ -135,7 +135,7 @@ const PERIODS = [
   { value: "custom", label: "Custom Range" },
 ];
 
-const PIE_COLORS = ["#E8864A", "#D4935C"];
+const PIE_COLORS = ["#176B45", "#8CCBA9"];
 
 export default function ReportsPage() {
   const [tab, setTab] = useState("sales");
@@ -239,7 +239,7 @@ export default function ReportsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-          <p className="text-muted-foreground">Analytics and business insights</p>
+          <p className="text-muted-foreground">How sales and stock are doing</p>
         </div>
         {!loading && (
           <Button variant="outline" onClick={handleDownload}>
@@ -263,7 +263,7 @@ export default function ReportsPage() {
         {(tab === "sales" || tab === "products") && (
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-muted-foreground" />
-            <Select value={period} onValueChange={(v) => { if (v) setPeriod(v); }}>
+            <Select items={PERIODS} value={period} onValueChange={(v) => { if (v) setPeriod(v); }}>
               <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
@@ -302,10 +302,10 @@ export default function ReportsPage() {
         <>
           {/* INFERENCES */}
           {inferences.length > 0 && (
-            <Card className="border-accent-warm/10">
+            <Card className="border-brand/10">
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="h-5 w-5 text-accent-warm" />
+                  <Lightbulb className="h-5 w-5 text-brand" />
                   <CardTitle className="text-base">Insights</CardTitle>
                 </div>
               </CardHeader>
@@ -313,7 +313,7 @@ export default function ReportsPage() {
                 <ul className="space-y-2">
                   {inferences.map((text, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <span className="text-accent-warm mt-0.5">•</span>
+                      <span className="text-brand mt-0.5">•</span>
                       <span className="text-foreground/80">{text}</span>
                     </li>
                   ))}
@@ -332,8 +332,8 @@ export default function ReportsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2">
-                      <PhilippinePeso className="h-5 w-5 text-accent-warm" />
-                      <span className="text-2xl font-bold text-accent-warm">
+                      <PhilippinePeso className="h-5 w-5 text-brand" />
+                      <span className="text-2xl font-bold text-brand">
                         {fmt(salesData.summary.totalSales)}
                       </span>
                     </div>
@@ -345,8 +345,8 @@ export default function ReportsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-accent-warm" />
-                      <span className="text-2xl font-bold text-accent-warm">
+                      <TrendingUp className="h-5 w-5 text-brand" />
+                      <span className="text-2xl font-bold text-brand">
                         {fmt(salesData.summary.totalProfit)}
                       </span>
                     </div>
@@ -358,7 +358,7 @@ export default function ReportsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2">
-                      <ShoppingCart className="h-5 w-5 text-accent-warm" />
+                      <ShoppingCart className="h-5 w-5 text-brand" />
                       <span className="text-2xl font-bold">
                         {salesData.summary.totalTransactions}
                       </span>
@@ -386,13 +386,13 @@ export default function ReportsPage() {
                     {salesData.dailySales.length > 0 ? (
                       <ResponsiveContainer width="100%" height={300}>
                         <BarChart data={salesData.dailySales}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" strokeOpacity={0.4} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#D5E4DB" />
                           <XAxis dataKey="date" fontSize={12} />
                           <YAxis fontSize={12} />
                           <Tooltip
                             formatter={(value) => [fmt(Number(value)), "Sales"]}
                           />
-                          <Bar dataKey="sales" fill="#E8864A" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="sales" fill="#176B45" radius={[4, 4, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
@@ -582,7 +582,7 @@ export default function ReportsPage() {
                     <CardTitle className="text-sm font-medium text-muted-foreground">Retail Value</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <span className="text-2xl font-bold text-accent-warm">
+                    <span className="text-2xl font-bold text-brand">
                       {fmt(inventoryData.summary.totalRetailValue)}
                     </span>
                   </CardContent>
@@ -647,7 +647,7 @@ export default function ReportsPage() {
                                 <AlertTriangle className="h-3 w-3 mr-1" />Low
                               </Badge>
                             ) : (
-                              <Badge className="bg-accent-warm/15 text-accent-warm" variant="secondary">
+                              <Badge className="bg-brand/15 text-brand" variant="secondary">
                                 OK
                               </Badge>
                             )}

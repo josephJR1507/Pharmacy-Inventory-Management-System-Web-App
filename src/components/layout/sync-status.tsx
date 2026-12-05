@@ -76,21 +76,21 @@ export function SyncStatus() {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger
-            className="relative inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-surface-bg disabled:opacity-50 cursor-pointer"
+            className="relative inline-flex items-center justify-center h-9 w-9 rounded-md hover:bg-brand-tint disabled:opacity-50 cursor-pointer"
             onClick={isOnline && pending > 0 ? handleSync : undefined}
             disabled={syncing}
           >
             {syncing ? (
-              <RefreshCw className="h-4 w-4 animate-spin text-accent-amber" />
+              <RefreshCw className="h-4 w-4 animate-spin text-brand" />
             ) : !isOnline ? (
               <CloudOff className="h-4 w-4 text-status-warning-text" />
             ) : pending > 0 ? (
-              <Cloud className="h-4 w-4 text-accent-amber" />
+              <Cloud className="h-4 w-4 text-brand" />
             ) : (
-              <Check className="h-4 w-4 text-accent-warm" />
+              <Check className="h-4 w-4 text-brand" />
             )}
             {pending > 0 && !syncing && (
-              <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 rounded-full bg-accent-amber text-white text-[10px] flex items-center justify-center px-1">
+              <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 rounded-full bg-brand text-white text-[10px] flex items-center justify-center px-1">
                 {pending > 99 ? "99+" : pending}
               </span>
             )}

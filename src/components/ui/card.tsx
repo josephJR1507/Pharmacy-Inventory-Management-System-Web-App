@@ -12,7 +12,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-white/[0.05] backdrop-blur-xl border border-white/[0.08] p-6 text-sm text-card-foreground [--card-spacing:--spacing(6)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)]",
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-surface-card border border-surface-border shadow-card p-6 text-sm text-card-foreground [--card-spacing:--spacing(6)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)]",
         className
       )}
       {...props}
@@ -38,7 +38,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-base leading-snug font-semibold text-foreground group-data-[size=sm]/card:text-sm",
+        "font-heading text-lg leading-snug font-bold text-foreground group-data-[size=sm]/card:text-sm",
         className
       )}
       {...props}
@@ -74,7 +74,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
-      className={cn("flex items-center rounded-b-card border-t border-white/[0.06] bg-white/[0.03] p-6", className)}
+      className={cn("flex items-center rounded-b-card border-t border-surface-border bg-surface-bg p-6", className)}
       {...props}
     />
   )

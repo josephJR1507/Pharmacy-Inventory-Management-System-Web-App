@@ -156,12 +156,12 @@ export default function ReceiveStockPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => router.push("/inventory")}>
+        <Button variant="ghost" size="icon" aria-label="Back to stock levels" title="Back to stock levels" onClick={() => router.push("/inventory")}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Receive Stock</h1>
-          <p className="text-muted-foreground">Record incoming stock from suppliers</p>
+          <h1 className="text-2xl font-bold text-foreground">Receive a delivery</h1>
+          <p className="text-muted-foreground">Add the stock that arrived from a supplier</p>
         </div>
       </div>
 
@@ -175,7 +175,7 @@ export default function ReceiveStockPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label>Supplier</Label>
-                <Select value={supplierId} onValueChange={(v) => setSupplierId(v === "none" ? "" : (v ?? ""))}>
+                <Select items={[{ value: "none", label: "No supplier" }, ...suppliers.map((s) => ({ value: s.id, label: s.name }))]} value={supplierId || null} onValueChange={(v) => setSupplierId(v === "none" ? "" : (v ?? ""))}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select supplier" />
                   </SelectTrigger>
@@ -238,12 +238,12 @@ export default function ReceiveStockPage() {
                   {items.length > 1 && (
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="icon"
+                      variant="destructive"
+                      size="sm"
                       onClick={() => removeItem(i)}
-                      className="text-status-error-text h-8 w-8"
                     >
                       <Trash2 className="h-4 w-4" />
+                            Remove
                     </Button>
                   )}
                 </div>
@@ -251,7 +251,8 @@ export default function ReceiveStockPage() {
                   <div className="space-y-1">
                     <Label className="text-xs">Product *</Label>
                     <Select
-                      value={item.productId}
+                      items={products.map((p) => ({ value: p.id, label: `${p.name}${p.brand ? ` (${p.brand})` : ""}` }))}
+                      value={item.productId || null}
                       onValueChange={(v) => updateItem(i, "productId", v ?? "")}
                     >
                       <SelectTrigger>
@@ -269,7 +270,8 @@ export default function ReceiveStockPage() {
                   <div className="space-y-1">
                     <Label className="text-xs">Unit</Label>
                     <Select
-                      value={item.unitId}
+                      items={getProductUnits(item.productId).map((u) => ({ value: u.id, label: `${u.unitName}${u.isBaseUnit ? " (smallest unit)" : ` (holds ${u.conversionFactor})`}` }))}
+                      value={item.unitId || null}
                       onValueChange={(v) => updateItem(i, "unitId", v ?? "")}
                     >
                       <SelectTrigger>
@@ -279,7 +281,7 @@ export default function ReceiveStockPage() {
                         {getProductUnits(item.productId).map((u) => (
                           <SelectItem key={u.id} value={u.id}>
                             {u.unitName}
-                            {u.isBaseUnit ? " (base)" : ` (=${u.conversionFactor} base)`}
+                            {u.isBaseUnit ? " (smallest unit)" : ` (holds ${u.conversionFactor})`}
                           </SelectItem>
                         ))}
                       </SelectContent>

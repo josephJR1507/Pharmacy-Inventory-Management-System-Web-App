@@ -106,7 +106,7 @@ export default function ProductDetailPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => router.push("/products")}>
+          <Button variant="ghost" size="icon" aria-label="Back to products" title="Back to products" onClick={() => router.push("/products")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
@@ -186,7 +186,7 @@ export default function ProductDetailPage() {
                 {reorderLevel > 0 && stock <= reorderLevel ? (
                   <Badge className="bg-status-error-bg text-status-error-text" variant="secondary">Low Stock</Badge>
                 ) : (
-                  <Badge className="bg-accent-warm/15 text-accent-warm" variant="secondary">In Stock</Badge>
+                  <Badge className="bg-brand/15 text-brand" variant="secondary">In Stock</Badge>
                 )}
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function ProductDetailPage() {
                   <TableCell>₱{unit.sellingPrice.toFixed(2)}</TableCell>
                   <TableCell>
                     {unit.isBaseUnit && (
-                      <Badge variant="secondary" className="bg-accent-amber/20 text-accent-warm">
+                      <Badge variant="secondary" className="bg-brand/20 text-brand">
                         Base Unit
                       </Badge>
                     )}
@@ -258,7 +258,7 @@ export default function ProductDetailPage() {
                     <TableCell>₱{ps.costPrice.toFixed(2)}</TableCell>
                     <TableCell>
                       {ps.isPreferred && (
-                        <Badge variant="secondary" className="bg-accent-warm/15 text-accent-warm">
+                        <Badge variant="secondary" className="bg-brand/15 text-brand">
                           Preferred
                         </Badge>
                       )}

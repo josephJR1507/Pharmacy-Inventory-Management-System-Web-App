@@ -140,7 +140,7 @@ export default function SuppliersPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Suppliers</h1>
-          <p className="text-muted-foreground">Manage your product suppliers</p>
+          <p className="text-muted-foreground">The companies you buy stock from</p>
         </div>
         <Button
          
@@ -182,19 +182,20 @@ export default function SuppliersPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button
-                          variant="ghost"
-                          size="icon"
+                          variant="outline"
+                          size="sm"
                           onClick={() => openEdit(s)}
                         >
                           <Pencil className="h-4 w-4" />
+                            Edit
                         </Button>
                         <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-status-error-text"
+                          variant="destructive"
+                          size="sm"
                           onClick={() => handleDeactivate(s)}
                         >
                           <UserX className="h-4 w-4" />
+                            Deactivate
                         </Button>
                       </div>
                     </TableCell>

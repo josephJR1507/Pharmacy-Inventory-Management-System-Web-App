@@ -61,7 +61,7 @@ type CustomerDetail = {
 };
 
 const statusColors: Record<string, string> = {
-  COMPLETED: "bg-accent-warm/15 text-accent-warm",
+  COMPLETED: "bg-brand/15 text-brand",
   VOIDED: "bg-status-error-bg text-status-error-text",
   REFUNDED: "bg-status-warning-bg text-status-warning-text",
 };
@@ -93,7 +93,7 @@ export default function CustomerDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => router.push("/customers")}>
+        <Button variant="ghost" size="icon" aria-label="Back to customers" title="Back to customers" onClick={() => router.push("/customers")}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
@@ -157,7 +157,7 @@ export default function CustomerDetailPage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <ShoppingCart className="h-5 w-5 text-accent-warm" />
+              <ShoppingCart className="h-5 w-5 text-brand" />
               <span className="text-3xl font-bold">
                 {customer.stats.totalTransactions}
               </span>
@@ -172,8 +172,8 @@ export default function CustomerDetailPage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <PhilippinePeso className="h-5 w-5 text-accent-warm" />
-              <span className="text-3xl font-bold text-accent-warm">
+              <PhilippinePeso className="h-5 w-5 text-brand" />
+              <span className="text-3xl font-bold text-brand">
                 ₱{customer.stats.totalSpent.toFixed(2)}
               </span>
             </div>

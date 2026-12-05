@@ -92,10 +92,10 @@ export default function UsersPage() {
 
   const roleBadgeColor = (role: Role) => {
     const colors: Record<string, string> = {
-      OWNER: "bg-status-error-bg text-status-error-text",
-      ADMIN: "bg-accent-amber/15 text-accent-warm",
-      BRANCH_MANAGER: "bg-accent-amber/20 text-accent-warm",
-      PHARMACIST: "bg-accent-warm/15 text-accent-warm",
+      OWNER: "bg-brand text-white",
+      ADMIN: "bg-brand/15 text-brand",
+      BRANCH_MANAGER: "bg-brand/20 text-brand",
+      PHARMACIST: "bg-brand/15 text-brand",
       CASHIER: "bg-status-warning-bg text-status-warning-text",
       INVENTORY_STAFF: "bg-surface-bg text-foreground",
     };
@@ -106,10 +106,8 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">User Management</h1>
-          <p className="text-muted-foreground">
-            Manage employee accounts and permissions
-          </p>
+          <h1 className="text-2xl font-bold text-foreground">Staff accounts</h1>
+          <p className="text-muted-foreground">Who can sign in, and what they can do</p>
         </div>
         <Button
          
@@ -165,7 +163,7 @@ export default function UsersPage() {
                         variant={user.isActive ? "default" : "secondary"}
                         className={
                           user.isActive
-                            ? "bg-accent-warm/15 text-accent-warm"
+                            ? "bg-brand/15 text-brand"
                             : "bg-surface-bg text-muted-foreground"
                         }
                       >
@@ -177,39 +175,39 @@ export default function UsersPage() {
                         {user.id !== session?.user?.id && (
                           <>
                             <Button
-                              variant="ghost"
-                              size="icon"
+                              variant="outline"
+                              size="sm"
                               onClick={() => {
                                 setEditUser(user);
                                 setDialogOpen(true);
                               }}
                             >
                               <Pencil className="h-4 w-4" />
+                              Edit
                             </Button>
                             {hasMinRole(myRole, "BRANCH_MANAGER") && (
                               <Button
-                                variant="ghost"
-                                size="icon"
+                                variant="outline"
+                                size="sm"
                                 onClick={() => handleToggleActive(user)}
-                                className={user.isActive ? "text-status-warning-text" : "text-accent-warm"}
-                                title={user.isActive ? "Deactivate" : "Reactivate"}
                               >
                                 {user.isActive ? (
                                   <UserX className="h-4 w-4" />
                                 ) : (
                                   <UserCheck className="h-4 w-4" />
                                 )}
+                                {user.isActive ? "Deactivate" : "Reactivate"}
                               </Button>
                             )}
                             {hasMinRole(myRole, "ADMIN") && (
                               <Button
-                                variant="ghost"
-                                size="icon"
+                                variant="destructive"
+                                size="sm"
                                 onClick={() => handleDelete(user)}
-                                className="text-status-error-text"
                                 title="Permanently delete"
                               >
                                 <Trash2 className="h-4 w-4" />
+                                Delete
                               </Button>
                             )}
                           </>

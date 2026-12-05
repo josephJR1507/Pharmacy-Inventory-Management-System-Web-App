@@ -247,6 +247,7 @@ export function UserFormDialog({
             <Input
               id="email"
               type="email"
+              autoComplete="off"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className={errors.email ? "border-status-error-text" : ""}
@@ -270,6 +271,7 @@ export function UserFormDialog({
             <Input
               id="password"
               type="password"
+              autoComplete="new-password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               className={errors.password ? "border-status-error-text" : ""}
@@ -286,6 +288,7 @@ export function UserFormDialog({
           <div className="space-y-1">
             <Label htmlFor="role">Role *</Label>
             <Select
+              items={roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
               value={form.role}
               onValueChange={(value) => {
                 if (value) setForm({ ...form, role: value as Role });
@@ -308,7 +311,8 @@ export function UserFormDialog({
           <div className="space-y-1">
             <Label htmlFor="branch">Branch *</Label>
             <Select
-              value={form.branchId}
+              items={branches.map((b) => ({ value: b.id, label: b.name }))}
+              value={form.branchId || null}
               onValueChange={(value) =>
                 setForm({ ...form, branchId: value ?? "" })
               }

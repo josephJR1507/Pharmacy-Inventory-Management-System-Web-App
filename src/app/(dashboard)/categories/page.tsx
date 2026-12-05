@@ -113,7 +113,7 @@ export default function CategoriesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Categories</h1>
-          <p className="text-muted-foreground">Manage product categories</p>
+          <p className="text-muted-foreground">Groups that make products easier to find</p>
         </div>
         <Button
          
@@ -155,20 +155,21 @@ export default function CategoriesPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button
-                          variant="ghost"
-                          size="icon"
+                          variant="outline"
+                          size="sm"
                           onClick={() => openEdit(cat)}
                         >
                           <Pencil className="h-4 w-4" />
+                            Edit
                         </Button>
                         {cat._count.products === 0 && (
                           <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-status-error-text"
+                            variant="destructive"
+                            size="sm"
                             onClick={() => handleDelete(cat)}
                           >
                             <Trash2 className="h-4 w-4" />
+                            Delete
                           </Button>
                         )}
                       </div>

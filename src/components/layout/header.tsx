@@ -13,7 +13,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { ROLE_LABELS } from "@/types";
 import type { Role } from "@/generated/prisma/enums";
 import { LogOut, Menu, Pill, Bell } from "lucide-react";
@@ -51,41 +50,40 @@ export function Header() {
 
   return (
     <>
-      <header className="flex h-14 items-center justify-between border-b border-surface-border bg-surface-bg px-4 lg:px-6">
+      <header className="flex h-16 shrink-0 items-center justify-between border-b border-surface-border bg-white px-4 lg:px-6">
         <div className="flex items-center gap-3">
           <button
-            className="lg:hidden p-2 rounded-lg hover:bg-white/[0.06] transition-colors"
+            aria-label="Open menu"
+            className="lg:hidden p-2 rounded-lg hover:bg-brand-tint transition-colors"
             onClick={() => setMobileOpen(true)}
           >
             <Menu className="h-5 w-5 text-muted-foreground" />
           </button>
           <div className="flex items-center gap-2 lg:hidden">
-            <Pill className="h-5 w-5 text-accent-warm" />
+            <Pill className="h-5 w-5 text-brand" />
             <span className="font-bold text-sm">Woodwards</span>
           </div>
+          {user?.branchName && (
+            <p className="hidden lg:block text-sm text-muted-foreground">
+              Branch: <span className="font-bold text-foreground">{user.branchName}</span>
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-1">
-          {user?.branchName && (
-            <Badge variant="outline" className="hidden sm:flex text-muted-foreground border-surface-border">
-              {user.branchName}
-            </Badge>
-          )}
           <SyncStatus />
-          <Link href="/notifications">
-            <button className="relative p-2 rounded-lg hover:bg-white/[0.06] transition-colors">
-              <Bell className="h-5 w-5 text-muted-foreground" />
+          <Link href="/notifications" aria-label="Alerts" title="Alerts" className="relative p-2 rounded-lg hover:bg-brand-tint transition-colors">
+              <Bell className="h-5 w-5 text-brand-deep" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-accent-rose text-white text-[10px] flex items-center justify-center">
+                <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-status-error-text text-white text-[10px] font-bold flex items-center justify-center">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
-            </button>
           </Link>
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-white/[0.06] outline-none cursor-pointer transition-colors duration-200">
+            <DropdownMenuTrigger className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-brand-tint outline-none cursor-pointer transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-brand/40">
               <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-accent-warm/15 text-accent-warm text-xs font-semibold">
+                <AvatarFallback className="bg-brand text-white text-xs font-bold">
                   {initials}
                 </AvatarFallback>
               </Avatar>
@@ -98,14 +96,14 @@ export function Header() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuGroup>
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => signOut({ callbackUrl: "/login" })}
-                  className="text-accent-rose cursor-pointer"
+                  className="text-status-error-text cursor-pointer"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
-                  Sign Out
+                  Sign out
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>

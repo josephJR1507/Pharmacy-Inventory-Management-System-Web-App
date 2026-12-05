@@ -151,7 +151,7 @@ export default function BranchesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Branches</h1>
-          <p className="text-muted-foreground">Multi-branch management and comparison</p>
+          <p className="text-muted-foreground">Your pharmacy locations and how they compare</p>
         </div>
         <Button onClick={openCreate}>
           <Plus className="mr-2 h-4 w-4" />
@@ -171,7 +171,7 @@ export default function BranchesPage() {
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2">
-                  <Building2 className="h-5 w-5 text-accent-warm" />
+                  <Building2 className="h-5 w-5 text-brand" />
                   <span className="text-2xl font-bold">{comparison.length}</span>
                 </div>
               </CardContent>
@@ -182,8 +182,8 @@ export default function BranchesPage() {
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2">
-                  <PhilippinePeso className="h-5 w-5 text-accent-warm" />
-                  <span className="text-2xl font-bold text-accent-warm">{fmt(totalTodaySales)}</span>
+                  <PhilippinePeso className="h-5 w-5 text-brand" />
+                  <span className="text-2xl font-bold text-brand">{fmt(totalTodaySales)}</span>
                 </div>
               </CardContent>
             </Card>
@@ -201,7 +201,7 @@ export default function BranchesPage() {
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-accent-warm" />
+                  <Users className="h-5 w-5 text-brand" />
                   <span className="text-2xl font-bold">
                     {comparison.reduce((s, b) => s + b.staffCount, 0)}
                   </span>
@@ -219,11 +219,11 @@ export default function BranchesPage() {
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={comparison}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" strokeOpacity={0.4} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#D5E4DB" />
                     <XAxis dataKey="name" fontSize={12} />
                     <YAxis fontSize={12} />
                     <Tooltip formatter={(v) => [fmt(Number(v)), "Sales"]} />
-                    <Bar dataKey="monthlySales" fill="#E8864A" radius={[4, 4, 0, 0]} name="Monthly Sales" />
+                    <Bar dataKey="monthlySales" fill="#176B45" radius={[4, 4, 0, 0]} name="Monthly Sales" />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -261,7 +261,7 @@ export default function BranchesPage() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="font-medium text-accent-warm">
+                      <TableCell className="font-medium text-brand">
                         {fmt(b.todaySales)}
                       </TableCell>
                       <TableCell>{fmt(b.monthlySales)}</TableCell>
@@ -278,20 +278,21 @@ export default function BranchesPage() {
                             {b.lowStockCount}
                           </Badge>
                         ) : (
-                          <Badge className="bg-accent-warm/15 text-accent-warm" variant="secondary">OK</Badge>
+                          <Badge className="bg-brand/15 text-brand" variant="secondary">OK</Badge>
                         )}
                       </TableCell>
                       <TableCell>{b.staffCount}</TableCell>
                       <TableCell className="text-right">
                         <Button
-                          variant="ghost"
-                          size="icon"
+                          variant="outline"
+                          size="sm"
                           onClick={() => {
                             const branch = branches.find((br) => br.id === b.id);
                             if (branch) openEdit(branch);
                           }}
                         >
                           <Pencil className="h-4 w-4" />
+                            Edit
                         </Button>
                       </TableCell>
                     </TableRow>

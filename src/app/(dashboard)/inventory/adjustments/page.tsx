@@ -65,8 +65,8 @@ const typeColors: Record<string, string> = {
   DAMAGE: "bg-status-error-bg text-status-error-text",
   LOSS: "bg-status-error-bg text-status-error-text",
   EXPIRED: "bg-status-warning-bg text-status-warning-text",
-  ADJUSTMENT: "bg-accent-amber/20 text-accent-warm",
-  RETURN: "bg-accent-amber/15 text-accent-warm",
+  ADJUSTMENT: "bg-brand/20 text-brand",
+  RETURN: "bg-brand/15 text-brand",
 };
 
 export default function AdjustmentsPage() {
@@ -126,16 +126,12 @@ export default function AdjustmentsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => router.push("/inventory")}>
+          <Button variant="ghost" size="icon" aria-label="Back to stock levels" title="Back to stock levels" onClick={() => router.push("/inventory")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              Stock Adjustments
-            </h1>
-            <p className="text-muted-foreground">
-              Record damage, losses, and corrections
-            </p>
+            <h1 className="text-2xl font-bold text-foreground">Correct stock</h1>
+            <p className="text-muted-foreground">Fix counts after damage, loss, expiry or a recount</p>
           </div>
         </div>
         <Button
@@ -196,7 +192,7 @@ export default function AdjustmentsPage() {
                       className={
                         adj.quantity < 0
                           ? "text-status-error-text font-medium"
-                          : "text-accent-warm font-medium"
+                          : "text-brand font-medium"
                       }
                     >
                       {adj.quantity > 0 ? "+" : ""}
@@ -229,7 +225,8 @@ export default function AdjustmentsPage() {
             <div className="space-y-2">
               <Label>Product *</Label>
               <Select
-                value={form.productId}
+                items={products.map((p) => ({ value: p.id, label: `${p.name}${p.brand ? ` (${p.brand})` : ""}` }))}
+                value={form.productId || null}
                 onValueChange={(v) => setForm({ ...form, productId: v ?? "" })}
               >
                 <SelectTrigger>
@@ -247,6 +244,7 @@ export default function AdjustmentsPage() {
             <div className="space-y-2">
               <Label>Adjustment Type *</Label>
               <Select
+                items={ADJUSTMENT_TYPES}
                 value={form.adjustmentType}
                 onValueChange={(v) => {
                   if (v) setForm({ ...form, adjustmentType: v });
@@ -265,7 +263,7 @@ export default function AdjustmentsPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Quantity (base units) *</Label>
+              <Label>Quantity (in the smallest unit, e.g. pieces) *</Label>
               <Input
                 type="number"
                 value={form.quantity}

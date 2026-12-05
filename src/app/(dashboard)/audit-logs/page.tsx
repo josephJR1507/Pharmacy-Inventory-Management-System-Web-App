@@ -61,17 +61,17 @@ const ENTITY_TYPES = [
 ];
 
 const actionColors: Record<string, string> = {
-  CREATE: "bg-accent-warm/15 text-accent-warm",
-  UPDATE: "bg-accent-amber/20 text-accent-warm",
+  CREATE: "bg-brand/15 text-brand",
+  UPDATE: "bg-brand/20 text-brand",
   DELETE: "bg-status-error-bg text-status-error-text",
   DEACTIVATE: "bg-status-warning-bg text-status-warning-text",
   VOID_TRANSACTION: "bg-status-error-bg text-status-error-text",
   REFUND_TRANSACTION: "bg-status-warning-bg text-status-warning-text",
-  CREATE_SALE: "bg-accent-warm/15 text-accent-warm",
-  RECEIVE_STOCK: "bg-accent-warm/15 text-accent-warm",
+  CREATE_SALE: "bg-brand/15 text-brand",
+  RECEIVE_STOCK: "bg-brand/15 text-brand",
   STOCK_ADJUSTMENT: "bg-status-warning-bg text-status-warning-text",
-  TRANSFER_STOCK: "bg-accent-amber/20 text-accent-warm",
-  BACKUP: "bg-accent-amber/20 text-accent-warm",
+  TRANSFER_STOCK: "bg-brand/20 text-brand",
+  BACKUP: "bg-brand/20 text-brand",
 };
 
 export default function AuditLogsPage() {
@@ -116,12 +116,8 @@ export default function AuditLogsPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Audit Logs
-        </h1>
-        <p className="text-muted-foreground">
-          Complete history of all system actions
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Activity log</h1>
+        <p className="text-muted-foreground">Who changed what, and when</p>
       </div>
 
       {/* Filters */}
@@ -131,7 +127,8 @@ export default function AuditLogsPage() {
             <div className="space-y-1">
               <Label className="text-xs">Entity Type</Label>
               <Select
-                value={entityFilter}
+                items={[{ value: "all", label: "All types" }, ...ENTITY_TYPES.map((t) => ({ value: t, label: t }))]}
+                value={entityFilter || "all"}
                 onValueChange={(v) => {
                   setEntityFilter(v === "all" ? "" : (v ?? ""));
                   setPage(1);
@@ -241,11 +238,12 @@ export default function AuditLogsPage() {
                       <TableCell className="text-right">
                         {(log.oldValues || log.newValues) && (
                           <Button
-                            variant="ghost"
-                            size="icon-sm"
+                            variant="outline"
+                            size="sm"
                             onClick={() => setDetailLog(log)}
                           >
                             <Eye className="h-4 w-4" />
+                            View details
                           </Button>
                         )}
                       </TableCell>

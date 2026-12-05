@@ -135,7 +135,7 @@ export default function ProductsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Products</h1>
-          <p className="text-muted-foreground">Manage your product catalog</p>
+          <p className="text-muted-foreground">Everything you sell, with its units and prices</p>
         </div>
         <Link href="/products/new">
           <Button>
@@ -163,7 +163,8 @@ export default function ProductsPage() {
                 />
               </div>
               <Select
-                value={categoryFilter}
+                items={[{ value: "all", label: "All categories" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+                value={categoryFilter || "all"}
                 onValueChange={(v) => setCategoryFilter(v === "all" ? "" : (v ?? ""))}
               >
                 <SelectTrigger className="w-44">
@@ -246,7 +247,7 @@ export default function ProductsPage() {
                         <Badge
                           className={
                             product.isActive
-                              ? "bg-accent-warm/15 text-accent-warm"
+                              ? "bg-brand/15 text-brand"
                               : "bg-surface-bg text-muted-foreground"
                           }
                           variant="secondary"
@@ -257,33 +258,37 @@ export default function ProductsPage() {
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
                           <Link href={`/products/${product.id}`}>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="outline" size="sm">
                               <Eye className="h-4 w-4" />
+                            View
                             </Button>
                           </Link>
                           <Link href={`/products/${product.id}?edit=true`}>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="outline" size="sm">
                               <Pencil className="h-4 w-4" />
+                            Edit
                             </Button>
                           </Link>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-status-error-text"
-                            onClick={async () => {
-                              if (!confirm(`Delete "${product.name}"? This will deactivate the product.`)) return;
-                              const res = await fetch(`/api/products/${product.id}`, { method: "DELETE" });
-                              const json = await res.json();
-                              if (json.success) {
-                                toast.success("Product deleted");
-                                fetchProducts();
-                              } else {
-                                toast.error(json.error || "Failed to delete");
-                              }
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          {product.isActive && (
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={async () => {
+                                if (!confirm(`Deactivate "${product.name}"? It will no longer be sold.`)) return;
+                                const res = await fetch(`/api/products/${product.id}`, { method: "DELETE" });
+                                const json = await res.json();
+                                if (json.success) {
+                                  toast.success("Product deactivated");
+                                  fetchProducts();
+                                } else {
+                                  toast.error(json.error || "Failed to deactivate");
+                                }
+                              }}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              Deactivate
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

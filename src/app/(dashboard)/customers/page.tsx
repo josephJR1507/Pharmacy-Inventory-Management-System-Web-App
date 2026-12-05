@@ -198,7 +198,7 @@ export default function CustomersPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Customers</h1>
-          <p className="text-muted-foreground">Manage registered customers</p>
+          <p className="text-muted-foreground">Regular buyers and their discounts</p>
         </div>
         <Button onClick={openCreate}>
           <Plus className="mr-2 h-4 w-4" />
@@ -268,20 +268,22 @@ export default function CustomersPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         <Link href={`/customers/${c.id}`}>
-                          <Button variant="ghost" size="icon">
+                          <Button variant="outline" size="sm">
                             <Eye className="h-4 w-4" />
+                            View
                           </Button>
                         </Link>
-                        <Button variant="ghost" size="icon" onClick={() => openEdit(c)}>
+                        <Button variant="outline" size="sm" onClick={() => openEdit(c)}>
                           <Pencil className="h-4 w-4" />
+                            Edit
                         </Button>
                         <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-status-error-text"
+                          variant="destructive"
+                          size="sm"
                           onClick={() => handleDeactivate(c)}
                         >
                           <UserX className="h-4 w-4" />
+                            Deactivate
                         </Button>
                       </div>
                     </TableCell>
@@ -355,7 +357,12 @@ export default function CustomersPage() {
             <div className="space-y-2">
               <Label>Default Discount</Label>
               <Select
-                value={customDiscount ? "custom" : form.discountId}
+                items={[
+                  { value: "none", label: "No discount" },
+                  ...discounts.map((d) => ({ value: d.id, label: `${d.name} (${d.type === "PERCENTAGE" ? `${d.value}%` : `₱${d.value}`})` })),
+                  { value: "custom", label: "Custom percentage..." },
+                ]}
+                value={customDiscount ? "custom" : form.discountId || "none"}
                 onValueChange={(v) => {
                   if (v === "custom") {
                     setCustomDiscount(true);

@@ -68,7 +68,7 @@ export default function SettingsPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings</h1>
-        <p className="text-muted-foreground">System configuration and maintenance</p>
+        <p className="text-muted-foreground">Discounts, backups and system options</p>
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
@@ -95,7 +95,7 @@ export default function SettingsPage() {
           <CardContent className="py-8 text-center">
             <p className="text-muted-foreground">
               View the full audit log at{" "}
-              <a href="/audit-logs" className="text-accent-warm font-medium hover:underline">
+              <a href="/audit-logs" className="text-brand font-medium hover:underline">
                 Audit Logs
               </a>
             </p>
@@ -248,16 +248,17 @@ function DiscountsSection() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon-sm" onClick={() => openEdit(d)}>
+                        <Button variant="outline" size="sm" onClick={() => openEdit(d)}>
                           <Pencil className="h-4 w-4" />
+                            Edit
                         </Button>
                         <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-status-error-text"
+                          variant="destructive"
+                          size="sm"
                           onClick={() => handleDelete(d)}
                         >
                           <Trash2 className="h-4 w-4" />
+                            Delete
                         </Button>
                       </div>
                     </TableCell>
@@ -290,6 +291,7 @@ function DiscountsSection() {
             <div className="space-y-2">
               <Label>Type</Label>
               <Select
+                items={[{ value: "PERCENTAGE", label: "Percentage (%)" }, { value: "FIXED", label: "Fixed Amount (₱)" }]}
                 value={form.type}
                 onValueChange={(v) => { if (v) setForm({ ...form, type: v }); }}
               >

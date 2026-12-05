@@ -58,8 +58,8 @@ type Product = { id: string; name: string; brand: string | null };
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-yellow-100 text-yellow-700",
-  IN_TRANSIT: "bg-accent-amber/20 text-accent-warm",
-  COMPLETED: "bg-accent-warm/15 text-accent-warm",
+  IN_TRANSIT: "bg-brand/20 text-brand",
+  COMPLETED: "bg-brand/15 text-brand",
   CANCELLED: "bg-surface-bg text-muted-foreground",
 };
 
@@ -123,12 +123,12 @@ export default function TransfersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => router.push("/inventory")}>
+          <Button variant="ghost" size="icon" aria-label="Back to stock levels" title="Back to stock levels" onClick={() => router.push("/inventory")}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Inventory Transfers</h1>
-            <p className="text-muted-foreground">Transfer stock between branches</p>
+            <h1 className="text-2xl font-bold text-foreground">Transfer stock</h1>
+            <p className="text-muted-foreground">Move stock from this branch to another</p>
           </div>
         </div>
         <Button
@@ -226,7 +226,8 @@ export default function TransfersPage() {
             <div className="space-y-2">
               <Label>Destination Branch *</Label>
               <Select
-                value={form.toBranchId}
+                items={branches.map((b) => ({ value: b.id, label: b.name }))}
+                value={form.toBranchId || null}
                 onValueChange={(v) => setForm({ ...form, toBranchId: v ?? "" })}
               >
                 <SelectTrigger>
@@ -244,7 +245,8 @@ export default function TransfersPage() {
             <div className="space-y-2">
               <Label>Product *</Label>
               <Select
-                value={form.productId}
+                items={products.map((p) => ({ value: p.id, label: `${p.name}${p.brand ? ` (${p.brand})` : ""}` }))}
+                value={form.productId || null}
                 onValueChange={(v) => setForm({ ...form, productId: v ?? "" })}
               >
                 <SelectTrigger>
@@ -260,7 +262,7 @@ export default function TransfersPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Quantity (base units) *</Label>
+              <Label>Quantity (in the smallest unit, e.g. pieces) *</Label>
               <Input
                 type="number"
                 min={1}

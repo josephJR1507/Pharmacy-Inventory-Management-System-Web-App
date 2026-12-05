@@ -13,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Pill } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,7 +35,7 @@ export default function LoginPage() {
     setLoading(false);
 
     if (result?.error) {
-      setError("Invalid email or password");
+      setError("That email and password do not match. Check both and try again.");
       return;
     }
 
@@ -46,24 +45,26 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface-bg">
-      <Card className="w-full max-w-md mx-4">
+      <Card className="mx-4 w-full max-w-md border-t-4 border-t-brand shadow-card-hover">
         <CardHeader className="text-center space-y-4">
-          <div className="mx-auto w-16 h-16 bg-accent-warm/10 border border-accent-warm/20 rounded-2xl flex items-center justify-center">
-            <Pill className="w-8 h-8 text-accent-warm" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-brand">
+            <svg viewBox="0 0 24 24" className="h-9 w-9" aria-hidden="true">
+              <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#FFFFFF" />
+            </svg>
           </div>
           <div>
             <CardTitle className="text-2xl font-bold tracking-tight">
               Woodwards Pharmacy
             </CardTitle>
             <CardDescription>
-              Sign in to your account
+              Sign in with your staff email and password
             </CardDescription>
           </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="bg-status-error-bg text-status-error-text text-sm p-3 rounded-input border border-neon-coral/20">
+              <div className="bg-status-error-bg text-status-error-text text-sm p-3 rounded-input border border-status-error-text/30">
                 {error}
               </div>
             )}
@@ -96,7 +97,7 @@ export default function LoginPage() {
               className="w-full"
               disabled={loading}
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
         </CardContent>

@@ -9,14 +9,14 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-accent-warm/15 text-accent-warm border-accent-warm/10",
-        secondary: "bg-white/[0.06] text-muted-foreground",
+        default: "bg-brand-tint text-brand-deep border-brand/15",
+        secondary: "bg-muted text-muted-foreground",
         success: "bg-status-success-bg text-status-success-text",
         warning: "bg-status-warning-bg text-status-warning-text",
         destructive: "bg-status-error-bg text-status-error-text",
-        outline: "border-white/[0.1] text-foreground",
-        ghost: "hover:bg-white/[0.06] hover:text-foreground",
-        link: "text-accent-warm underline-offset-4 hover:underline",
+        outline: "border-input text-foreground",
+        ghost: "hover:bg-brand-tint hover:text-foreground",
+        link: "text-brand underline-offset-4 hover:underline",
       },
     },
     defaultVariants: { variant: "default" },

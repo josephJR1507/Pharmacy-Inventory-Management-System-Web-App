@@ -63,7 +63,7 @@ type Transaction = {
 };
 
 const statusColors: Record<string, string> = {
-  COMPLETED: "bg-accent-warm/15 text-accent-warm",
+  COMPLETED: "bg-brand/15 text-brand",
   VOIDED: "bg-status-error-bg text-status-error-text",
   REFUNDED: "bg-status-warning-bg text-status-warning-text",
 };
@@ -175,8 +175,8 @@ export default function TransactionsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Transactions</h1>
-          <p className="text-muted-foreground">Sales history and management</p>
+          <h1 className="text-2xl font-bold text-foreground">Sales history</h1>
+          <p className="text-muted-foreground">Find a past sale to view, reprint, void or refund it</p>
         </div>
         <div className="flex items-center gap-3">
           <Label className="text-sm">Date:</Label>
@@ -207,7 +207,7 @@ export default function TransactionsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-accent-warm">
+            <p className="text-3xl font-bold text-brand">
               ₱{dayTotal.toFixed(2)}
             </p>
           </CardContent>
@@ -347,7 +347,7 @@ export default function TransactionsPage() {
                   <span>₱{selectedTxn.subtotal.toFixed(2)}</span>
                 </div>
                 {selectedTxn.discountAmount > 0 && (
-                  <div className="flex justify-between text-accent-warm">
+                  <div className="flex justify-between text-brand">
                     <span>Discount</span>
                     <span>-₱{selectedTxn.discountAmount.toFixed(2)}</span>
                   </div>

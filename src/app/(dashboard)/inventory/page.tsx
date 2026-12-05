@@ -28,7 +28,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Search, PackagePlus, PackageMinus, AlertTriangle } from "lucide-react";
+import { Search, PackagePlus, PackageMinus, AlertTriangle, ArrowLeftRight } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { hasMinRole } from "@/types";
+import type { Role } from "@/generated/prisma/enums";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
 
@@ -56,6 +59,7 @@ type InventoryItem = {
 };
 
 export default function InventoryPage() {
+  const { data: session } = useSession();
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -115,22 +119,30 @@ export default function InventoryPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Inventory</h1>
-          <p className="text-muted-foreground">Stock levels and management</p>
+          <h1 className="text-2xl font-bold text-foreground">Stock levels</h1>
+          <p className="text-muted-foreground">How much of each product is on the shelf</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Link href="/inventory/receive">
             <Button>
               <PackagePlus className="mr-2 h-4 w-4" />
-              Receive Stock
+              Receive a delivery
             </Button>
           </Link>
           <Link href="/inventory/adjustments">
             <Button variant="outline">
               <PackageMinus className="mr-2 h-4 w-4" />
-              Adjustments
+              Correct stock
             </Button>
           </Link>
+          {hasMinRole((session?.user?.role ?? "CASHIER") as Role, "BRANCH_MANAGER") && (
+            <Link href="/inventory/transfers">
+              <Button variant="outline">
+                <ArrowLeftRight className="mr-2 h-4 w-4" />
+                Transfer to branch
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -153,7 +165,7 @@ export default function InventoryPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-status-warning-text">{lowCount}</p>
+            <p className={`text-3xl font-bold ${lowCount > 0 ? "text-status-warning-text" : ""}`}>{lowCount}</p>
           </CardContent>
         </Card>
         <Card className={expiringCount > 0 ? "border-status-error-bg bg-status-error-bg/50" : ""}>
@@ -163,7 +175,7 @@ export default function InventoryPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-status-error-text">{expiringCount}</p>
+            <p className={`text-3xl font-bold ${expiringCount > 0 ? "text-status-error-text" : ""}`}>{expiringCount}</p>
           </CardContent>
         </Card>
       </div>
@@ -244,7 +256,7 @@ export default function InventoryPage() {
                       </TableCell>
                       <TableCell>
                         <button
-                          className="text-sm text-accent-warm hover:underline cursor-pointer"
+                          className="text-sm text-brand hover:underline cursor-pointer"
                           onClick={() => {
                             setReorderDialog(item);
                             setReorderValue(item.reorderLevel);
@@ -271,8 +283,11 @@ export default function InventoryPage() {
                               Expiring
                             </Badge>
                           )}
-                          {!isLow && !isExpiring && (
-                            <Badge className="bg-accent-warm/15 text-accent-warm" variant="secondary">
+                          {item.quantity <= 0 && !isLow && (
+                            <Badge variant="destructive">Out of stock</Badge>
+                          )}
+                          {item.quantity > 0 && !isLow && !isExpiring && (
+                            <Badge className="bg-brand/15 text-brand" variant="secondary">
                               OK
                             </Badge>
                           )}
@@ -313,7 +328,7 @@ export default function InventoryPage() {
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
             {reorderDialog?.product.name} — alert when stock falls to this level
-            (in base units)
+            (counted in the smallest unit, e.g. pieces)
           </p>
           <div className="space-y-2">
             <Label htmlFor="reorderLevel">Reorder Level</Label>
