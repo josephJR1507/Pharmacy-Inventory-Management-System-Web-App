@@ -15,7 +15,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ROLE_LABELS } from "@/types";
 import type { Role } from "@/generated/prisma/enums";
-import { LogOut, Menu, Pill, Bell } from "lucide-react";
+import { LogOut, Menu, Pill, Bell, KeyRound } from "lucide-react";
 import { MobileSidebar } from "./mobile-sidebar";
 import { SyncStatus } from "./sync-status";
 
@@ -94,12 +94,20 @@ export function Header() {
                 </p>
               </div>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem render={<Link href="/account" />} className="cursor-pointer">
+                  <KeyRound className="mr-2 h-4 w-4" />
+                  Change password
+                </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => signOut({ callbackUrl: "/login" })}
+                  onClick={async () => {
+                    // Go to /login on whatever address this device used, not the server's own
+                    await signOut({ redirect: false });
+                    window.location.assign("/login");
+                  }}
                   className="text-status-error-text cursor-pointer"
                 >
                   <LogOut className="mr-2 h-4 w-4" />

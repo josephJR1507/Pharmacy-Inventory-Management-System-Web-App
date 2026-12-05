@@ -29,22 +29,25 @@ async function main() {
 
   console.log(`Branch created: ${branch.name}`);
 
-  const passwordHash = await bcryptjs.hash("admin123", 12);
+  // The setup script passes these in. The fallbacks are for local development only.
+  const ownerEmail = process.env.ADMIN_EMAIL || "admin@woodwards.ph";
+  const ownerPassword = process.env.ADMIN_PASSWORD || "admin123";
+  const passwordHash = await bcryptjs.hash(ownerPassword, 12);
 
   const owner = await prisma.user.upsert({
-    where: { email: "admin@woodwards.ph" },
+    where: { email: ownerEmail },
     update: {},
     create: {
       firstName: "Admin",
       lastName: "Owner",
-      email: "admin@woodwards.ph",
+      email: ownerEmail,
       passwordHash,
       role: "OWNER",
       branchId: branch.id,
     },
   });
 
-  console.log(`Owner created: ${owner.email} (password: admin123)`);
+  console.log(`Owner created: ${owner.email}`);
 
   const defaultCategories = [
     "Analgesics",
@@ -93,7 +96,7 @@ async function main() {
   console.log(`${defaultDiscounts.length} default discounts created`);
 
   console.log("\nSeed complete!");
-  console.log("Login with: admin@woodwards.ph / admin123");
+  console.log(`Sign in with: ${ownerEmail}`);
 }
 
 main()
