@@ -164,7 +164,23 @@ export async function DELETE(
     );
   }
 
-  const existingUser = await prisma.user.findUnique({ where: { id } });
+  const existingUser = await prisma.user.findUnique({
+    where: { id },
+    include: {
+      _count: {
+        select: {
+          transactions: true,
+          stockReceivings: true,
+          stockAdjustments: true,
+          batchesReceived: true,
+          transfersInitiated: true,
+          transfersReceived: true,
+          refunds: true,
+          auditLogs: true,
+        },
+      },
+    },
+  });
   if (!existingUser) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
@@ -176,23 +192,37 @@ export async function DELETE(
     );
   }
 
-  await prisma.auditLog.create({
-    data: {
-      userId: session.user.id,
-      branchId: session.user.branchId,
-      action: "DELETE",
-      entityType: "User",
-      entityId: id,
-      oldValues: JSON.stringify({
-        firstName: existingUser.firstName,
-        lastName: existingUser.lastName,
-        email: existingUser.email,
-        role: existingUser.role,
-      }),
-    },
-  });
+  // Permanent delete is only for accounts that were never used. Anyone with
+  // recorded activity must be deactivated so that history stays attributed.
+  if (Object.values(existingUser._count).some((count) => count > 0)) {
+    return NextResponse.json(
+      {
+        error:
+          "This user has recorded activity and cannot be permanently deleted. Deactivate the account instead.",
+      },
+      { status: 409 }
+    );
+  }
 
-  await prisma.user.delete({ where: { id } });
+  // One transaction, so the audit entry exists only if the delete succeeds
+  await prisma.$transaction([
+    prisma.user.delete({ where: { id } }),
+    prisma.auditLog.create({
+      data: {
+        userId: session.user.id,
+        branchId: session.user.branchId,
+        action: "DELETE",
+        entityType: "User",
+        entityId: id,
+        oldValues: JSON.stringify({
+          firstName: existingUser.firstName,
+          lastName: existingUser.lastName,
+          email: existingUser.email,
+          role: existingUser.role,
+        }),
+      },
+    }),
+  ]);
 
   return NextResponse.json({ success: true, message: "User permanently deleted" });
 }
